@@ -1024,8 +1024,8 @@
         autoGoal: true,
         raceDate: '2026-11-28',
         raceName: 'NTT駅伝（2.4km区間）',
-        targetTime: '0:08:00',
-        raceMemo: '普段は墨田区で4.8km前後のベースラン実施。本番2.4kmスピード持久力重視。',
+        targetTime: '3:29:00',
+        raceMemo: '普段は墨田区で4.8km前後のベースラン実施。目標タイム達成に向けたコンディショニング中。',
         goalUpdatedAt: 0
       },
       learnedMemories: [
@@ -1525,32 +1525,56 @@
 
     function parseAndApplyGoalSheetRows(rows) {
       if (!Array.isArray(rows) || rows.length === 0) return;
-      rows.forEach(r => {
-        if (!r || r.length < 3) return;
-        const key = String(r[0] || '').trim();
-        const val = String(r[2] || '').trim();
-        const subVal = String(r[3] || '').trim();
-        const memoVal = String(r[4] || '').trim();
 
-        if (key === 'raceName') {
+      const formatGoalCellStr = (raw) => {
+        if (raw === null || raw === undefined) return '';
+        const s = String(raw).trim();
+        if (!s) return '';
+        // Handle Google Sheets Date/Time serialization (e.g., 1899-12-30T03:29:00 or Date(1899,11,30,3,29,0))
+        if (s.includes('1899')) {
+          const m = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+          if (m) {
+            return m[3] && m[3] !== '00' ? `${Number(m[1])}:${m[2]}:${m[3]}` : `${Number(m[1])}:${m[2]}`;
+          }
+          const dm = s.match(/Date\(1899,\s*\d+,\s*\d+,\s*(\d+),\s*(\d+)(?:,\s*(\d+))?\)/);
+          if (dm) {
+            const hh = Number(dm[1]);
+            const mm = String(dm[2]).padStart(2, '0');
+            const ss = dm[3] ? String(dm[3]).padStart(2, '0') : '00';
+            return ss !== '00' ? `${hh}:${mm}:${ss}` : `${hh}:${mm}`;
+          }
+        }
+        return s;
+      };
+
+      rows.forEach(r => {
+        if (!r || r.length < 2) return;
+        const keyCol = String(r[0] || '').trim();
+        const labelCol = String(r[1] || '').trim();
+        const combinedKey = `${keyCol} ${labelCol}`.toLowerCase();
+        const val = formatGoalCellStr(r[2] !== undefined && r[2] !== '' ? r[2] : r[1]);
+        const subVal = formatGoalCellStr(r[3] || '');
+        const memoVal = formatGoalCellStr(r[4] || '');
+
+        if (keyCol === 'raceName' || (combinedKey.includes('大会') && !combinedKey.includes('タイム') && !combinedKey.includes('時間'))) {
           if (val) appState.profile.raceName = val;
           const d = normalizeDateKey(subVal);
           if (d) appState.profile.raceDate = d;
           if (memoVal) appState.profile.raceMemo = memoVal;
-        } else if (key === 'targetTime') {
+        } else if (keyCol === 'targetTime' || combinedKey.includes('タイム') || combinedKey.includes('時間') || combinedKey.includes('time')) {
           if (val) appState.profile.targetTime = val;
           const d = normalizeDateKey(subVal);
           if (d) appState.profile.raceDate = d;
-        } else if (key === 'targetWeight') {
-          const w = parseFloat(val);
+        } else if (keyCol === 'targetWeight' || combinedKey.includes('体重') || combinedKey.includes('weight')) {
+          const w = parseFloat(val.replace(/[^\d.]/g, ''));
           if (!isNaN(w) && w > 30 && w < 150) appState.profile.targetWeight = w;
           const d = normalizeDateKey(subVal);
           if (d) {
             appState.profile.targetDeadline = d;
             appState.profile.deadlineIsRecommended = false;
           }
-        } else if (key === 'targetBodyFat') {
-          const bf = parseFloat(val);
+        } else if (keyCol === 'targetBodyFat' || combinedKey.includes('体脂肪') || combinedKey.includes('fat')) {
+          const bf = parseFloat(val.replace(/[^\d.]/g, ''));
           if (!isNaN(bf) && bf >= 3 && bf <= 45) appState.profile.targetBodyFat = bf;
         }
       });
@@ -2163,37 +2187,38 @@
       const countdownEl = document.getElementById('race-countdown-label');
 
       const daysToRace = getDaysUntilRace();
-      const raceName = appState.profile.raceName || 'NTT駅伝（2.4km区間）';
+      const raceName = appState.profile.raceName || '目標大会';
+      const targetTimeStr = appState.profile.targetTime ? `（目標 ${appState.profile.targetTime}）` : '';
       const raceShortDate = (appState.profile.raceDate || '2026-11-28').slice(5).replace('-', '/');
       if (countdownEl) {
         countdownEl.textContent = daysToRace > 0
-          ? `目標: ${raceShortDate} ${raceName} (あと${daysToRace}日)`
-          : (daysToRace === 0 ? `本日決戦！${raceName}` : `目標: ${raceName}`);
+          ? `目標: ${raceShortDate} ${raceName}${targetTimeStr} (あと${daysToRace}日)`
+          : (daysToRace === 0 ? `本日決戦！${raceName}${targetTimeStr}` : `目標: ${raceName}${targetTimeStr}`);
       }
 
       const dayTrainings = appState.trainingByDate[appState.selectedDate] || [];
       if (coachTextEl && coachWorkoutEl) {
         if (daysToRace === 2) {
-          coachTextEl.textContent = `ナイスバルク！駅伝本番まであと2日だぜ！✨ 今日は刺激入れジョグ＋流し2本で神経系にキレを出して、筋肉をフレッシュに残すぞ！`;
+          coachTextEl.textContent = `ナイスバルク！「${raceName}」${targetTimeStr}まであと2日だぜ！✨ 今日は刺激入れジョグ＋流し2本で神経系にキレを出して、筋肉をフレッシュに残すぞ！`;
           coachWorkoutEl.innerHTML = `
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-orange-100 text-orange-800">⚡ 刺激入れジョグ 3km</span>
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">🦵 流し(WS) 200m×2本</span>`;
         } else if (daysToRace === 1) {
-          coachTextEl.textContent = `いよいよ明日が本番だ！！🔥 今日は完全休養＆ストレッチで筋グリコーゲンを満タンにパンプアップさせるぞ！サイドチェストー！`;
+          coachTextEl.textContent = `いよいよ明日が「${raceName}」${targetTimeStr}本番だ！！🔥 今日は完全休養＆ストレッチで筋グリコーゲンを満タンにパンプアップさせるぞ！サイドチェストー！`;
           coachWorkoutEl.innerHTML = `
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">🛌 完全休養・ストレッチ</span>`;
         } else if (daysToRace === 0) {
-          coachTextEl.textContent = `ついに決戦当日だ！！🔥 お願いマッスル！スタート3時間前までに消化の良い糖質を入れて、2.4km全力で駆け抜けろ！！ナイスバルク！！`;
+          coachTextEl.textContent = `ついに「${raceName}」${targetTimeStr}決戦当日だ！！🔥 お願いマッスル！スタート3時間前までに消化の良い糖質を入れて、全力で駆け抜けろ！！ナイスバルク！！`;
           coachWorkoutEl.innerHTML = `
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">🔥 レース本番・動的ストレッチ</span>`;
         } else if (dayTrainings.length > 0) {
           const dist = dayTrainings.reduce((s, t) => s + (Number(t.distance) || 0), 0);
-          coachTextEl.textContent = `ナイスバルク＆ナイスラン！${dist.toFixed(2)}km走り切ったな！✨ 筋肉が喜んでいるぜ！30分以内のプロテイン＆糖質補給を忘れずにな！`;
+          coachTextEl.textContent = `ナイスバルク＆ナイスラン！${dist.toFixed(2)}km走り切ったな！✨ 「${raceName}」${targetTimeStr}に向けて筋肉が喜んでいるぜ！30分以内の補給を忘れずにな！`;
           coachWorkoutEl.innerHTML = `
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-orange-100 text-orange-800">💪 フォームローラー10分</span>
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">🥤 プロテイン補給</span>`;
         } else {
-          coachTextEl.textContent = `お願いマッスル！次の目標「${raceName}」に向けてベースを作るぞ！✨ 墨田区コースで余裕を持ったEペースジョグ（4〜5km）で心肺を鍛えようぜ！`;
+          coachTextEl.textContent = `お願いマッスル！次の目標「${raceName}」${targetTimeStr}に向けてベースを作るぞ！✨ 墨田区コースで余裕を持ったEペースジョグ（4〜5km）で心肺を鍛えようぜ！`;
           coachWorkoutEl.innerHTML = `
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-orange-100 text-orange-800">🏃 Eペースジョグ 4.8km</span>`;
         }
