@@ -1794,17 +1794,100 @@
       const extractNum = (v) => {
         if (typeof v === 'number') return isNaN(v) ? 0 : v;
         const s = String(v || '').trim();
-        if (!s || s.includes('1899') || /^\d{1,2}:\d{2}/.test(s)) return 0;
+        if (!s || s.includes('1899') || s.includes('Date(') || /^\d{1,2}:\d{2}/.test(s)) return 0;
         const m = s.replace(/,/g, '').match(/-?\d+(\.\d+)?/);
         return m ? parseFloat(m[0]) : 0;
       };
-      const cleanTimeOrText = (v) => {
+      const parseRawTimeParts = (v) => {
         const s = String(v || '').trim();
-        if (s.includes('1899')) {
-          const m = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-          if (m) return m[3] && m[3] !== '00' ? `${Number(m[1])}:${m[2]}:${m[3]}` : `${Number(m[1])}:${m[2]}`;
+        if (!s) return null;
+        if (s.includes('/km') || s.includes("'")) {
+          return { formatted: s.replace(/\/km$/i, '').trim(), h: 0, m: 0, sec: 0, isAlreadyPace: true };
         }
-        return s;
+        // Google Sheets Date(1899,11,day,h,m,s): day=30 is +0h, day=31 is +24h (e.g. 30:16 entered as 30h16m -> day 31, 6h16m)
+        const dm = s.match(/Date\(1899,\s*11,\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d+))?\)/);
+        if (dm) {
+          const dayOffset = Math.max(0, Number(dm[1]) - 30);
+          return { h: dayOffset * 24 + Number(dm[2]), m: Number(dm[3]), sec: dm[4] ? Number(dm[4]) : 0 };
+        }
+        const isoM = s.match(/1899-12-(\d{2})[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+        if (isoM) {
+          const dayOffset = Math.max(0, Number(isoM[1]) - 30);
+          return { h: dayOffset * 24 + Number(isoM[2]), m: Number(isoM[3]), sec: isoM[4] ? Number(isoM[4]) : 0 };
+        }
+        const tm = s.match(/(?:^|\s)(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+        if (tm) {
+          return { h: Number(tm[1]), m: Number(tm[2]), sec: tm[3] ? Number(tm[3]) : 0 };
+        }
+        return { rawText: s };
+      };
+      const formatDurationStr = (v, distKm = 0, paceSecPerKm = 0) => {
+        const p = parseRawTimeParts(v);
+        let durationSec = 0;
+        let fallbackStr = '';
+
+        if (p) {
+          if (p.rawText) {
+            fallbackStr = p.rawText;
+          } else if (p.isAlreadyPace) {
+            fallbackStr = p.formatted;
+          } else if (p.sec === 0 && p.h >= 12) {
+            // Entered as MM:SS in Sheets (e.g. 30:16 -> 30h 16m -> 30m 16s)
+            durationSec = p.h * 60 + p.m;
+          } else if (p.sec === 0 && p.h >= 4 && p.h < 12) {
+            // Ambiguous H:MM:00 (could be 10m16s or 1h10m16s)
+            durationSec = p.h * 60 + p.m;
+          } else {
+            durationSec = p.h * 3600 + p.m * 60 + p.sec;
+          }
+        }
+
+        // Cross-check against distance * pace if both exist (fixes Sheets 24h wraparound like 34:16 -> 10:16)
+        if (distKm > 0 && paceSecPerKm > 0) {
+          const expectedSec = Math.round(distKm * paceSecPerKm);
+          if (durationSec === 0 || Math.abs(durationSec - expectedSec) > 180) {
+            durationSec = expectedSec;
+          }
+        }
+
+        if (durationSec > 0) {
+          const hrs = Math.floor(durationSec / 3600);
+          const mins = Math.floor((durationSec % 3600) / 60);
+          const secs = durationSec % 60;
+          if (hrs > 0) {
+            return `${hrs}時間${String(mins).padStart(2, '0')}分${String(secs).padStart(2, '0')}秒`;
+          }
+          return `${mins}分${String(secs).padStart(2, '0')}秒`;
+        }
+        return fallbackStr;
+      };
+      const parsePaceSecPerKm = (v) => {
+        const p = parseRawTimeParts(v);
+        if (!p) return 0;
+        if (p.isAlreadyPace) {
+          const m = p.formatted.match(/(\d+)[':分](\d{1,2})/);
+          return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+        }
+        if (p.rawText) {
+          const m = p.rawText.match(/(\d+)[':分](\d{1,2})/);
+          return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+        }
+        if (p.sec === 0 && p.h >= 3 && p.h <= 15) return p.h * 60 + p.m;
+        if (p.h === 0 && p.m >= 3 && p.m <= 15) return p.m * 60 + p.sec;
+        return 0;
+      };
+      const formatPaceStr = (v) => {
+        const secPerKm = parsePaceSecPerKm(v);
+        if (secPerKm > 0) {
+          const pm = Math.floor(secPerKm / 60);
+          const ps = secPerKm % 60;
+          return `${pm}'${String(ps).padStart(2, '0')}"/km`;
+        }
+        const p = parseRawTimeParts(v);
+        if (!p) return '';
+        if (p.isAlreadyPace) return `${p.formatted}/km`;
+        if (p.rawText) return p.rawText.includes('/km') ? p.rawText : `${p.rawText}/km`;
+        return `${p.h}:${String(p.m).padStart(2, '0')}/km`;
       };
 
       rows.forEach((r, idx) => {
@@ -1812,11 +1895,14 @@
         const dateKey = normalizeDateKey(r[0]);
         if (!dateKey) return;
 
-        let title = cleanTimeOrText(r[2] || '');
-        if (!title || /^\d{1,2}:\d{2}/.test(title)) title = 'Garmin ラン';
+        const rawTitle = String(r[2] || '').trim();
+        let title = (rawTitle && !rawTitle.includes('1899') && !rawTitle.includes('Date(') && !/^\d{1,2}:\d{2}/.test(rawTitle))
+          ? rawTitle
+          : 'Garmin ラン';
         const dist = extractNum(r[3]);
-        const timeStr = cleanTimeOrText(r[4] || '');
-        const pace = cleanTimeOrText(r[5] || '');
+        const paceSec = parsePaceSecPerKm(r[5] || '');
+        const pace = formatPaceStr(r[5] || '');
+        const timeStr = formatDurationStr(r[4] || '', dist, paceSec);
         let cal = extractNum(r[6]);
         const hr = Math.round(extractNum(r[7]));
 
@@ -2094,11 +2180,15 @@
         const totalDist = trainings.reduce((s, t) => s + (Number(t.distance) || 0), 0);
         const totalBurn = trainings.reduce((s, t) => s + (Number(t.cal) || 0), 0);
         const first = trainings[0];
+        const detailBadge = [
+          first.time ? `⏱ ${first.time}` : '',
+          first.pace ? `👟 ${first.pace}` : ''
+        ].filter(Boolean).join(' ・ ');
         statusBadge.textContent = 'ラン完了';
         statusBadge.className = 'text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700';
         mainEl.innerHTML = `<span class="text-lg font-extrabold text-slate-900">${totalDist.toFixed(2)} <span class="text-xs font-semibold text-slate-500">km</span></span>
                             <span class="text-xs font-bold text-orange-600">🔥 ${Math.round(totalBurn)} kcal</span>
-                            <span class="text-xs font-semibold text-slate-500">${escapeHtml(first.pace || first.time || '')}</span>`;
+                            ${detailBadge ? `<span class="text-xs font-semibold text-slate-500">${escapeHtml(detailBadge)}</span>` : ''}`;
         subEl.textContent = `${first.title}${first.hr ? ` / 平均心拍 ${first.hr}bpm` : ''}`;
       } else {
         const avgBurn = getAverageDailyExerciseCalories();
@@ -3285,7 +3375,13 @@
         allTrainDates.forEach(d => (appState.trainingByDate[d] || []).forEach(t => flat.push({ date: d, ...t })));
         trainListEl.innerHTML = flat.length === 0
           ? '<div class="text-xs text-slate-400 py-8 text-center">ランニング記録がまだありません</div>'
-          : flat.slice(0, 10).map(t => `
+          : flat.slice(0, 10).map(t => {
+              const metaSub = [
+                t.time ? `⏱ ${t.time}` : '',
+                t.pace ? `👟 ${t.pace}` : '',
+                t.hr ? `❤️ ${t.hr}bpm` : ''
+              ].filter(Boolean).join(' ・ ');
+              return `
               <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
                 <div>
                   <span class="font-bold text-slate-400">${t.date.replace(/-/g, '/')}</span>
@@ -3293,10 +3389,11 @@
                 </div>
                 <div class="text-right">
                   <div class="font-extrabold text-orange-600">${Number(t.distance).toFixed(2)} km / ${Math.round(t.cal)} kcal</div>
-                  <div class="text-slate-500">${escapeHtml(t.pace || t.time || '')}</div>
+                  <div class="text-slate-500 font-semibold">${escapeHtml(metaSub)}</div>
                 </div>
               </div>
-            `).join('');
+            `;
+            }).join('');
       }
     }
 
