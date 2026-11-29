@@ -13,18 +13,13 @@
   <link id="pwa-manifest-link" rel="manifest" href="" />
   <link id="pwa-icon-link" rel="icon" type="image/svg+xml" href="" />
   <link id="pwa-apple-icon-link" rel="apple-touch-icon" href="" />
-  <!-- Preconnect for faster CDN handshake -->
-  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans JP -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+JP:wght@500;700;800&display=swap" rel="stylesheet">
   <!-- Chart.js & Lucide Icons -->
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -314,89 +309,13 @@
 
       <!-- AI NUTRITIONIST & RUNNING COACH DUO CARDS -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Card 1: Sporty Anime Nutritionist "Aoi" -->
+        <!-- Card 1: Sporty Nutritionist "Aoi" -->
         <div class="bg-gradient-to-br from-sky-50/90 via-white to-teal-50/70 rounded-3xl p-5 shadow-xs border border-sky-200/80 flex flex-col justify-between space-y-3">
           <div class="flex items-start gap-3.5">
-            <div id="sayaka-avatar-box" class="w-24 h-24 rounded-2xl bg-gradient-to-b from-sky-100 via-teal-50 to-emerald-100 border-2 border-sky-200 shadow-xs shrink-0 overflow-hidden relative flex items-center justify-center">
-              <svg id="aoi-fallback-svg" viewBox="0 0 220 220" class="w-full h-full">
-                <defs>
-                  <linearGradient id="aoiSportBg" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#bae6fd"/>
-                    <stop offset="55%" stop-color="#e0f2fe"/>
-                    <stop offset="100%" stop-color="#ccfbf1"/>
-                  </linearGradient>
-                  <linearGradient id="aoiHairGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#475569"/>
-                    <stop offset="40%" stop-color="#334155"/>
-                    <stop offset="85%" stop-color="#1e293b"/>
-                    <stop offset="100%" stop-color="#0f172a"/>
-                  </linearGradient>
-                  <linearGradient id="aoiSkinGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#fff8f3"/>
-                    <stop offset="70%" stop-color="#ffedd5"/>
-                    <stop offset="100%" stop-color="#fed7aa"/>
-                  </linearGradient>
-                  <linearGradient id="aoiIrisGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#0f172a"/>
-                    <stop offset="45%" stop-color="#0284c7"/>
-                    <stop offset="85%" stop-color="#38bdf8"/>
-                    <stop offset="100%" stop-color="#7dd3fc"/>
-                  </linearGradient>
-                  <linearGradient id="aoiTankGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#14b8a6"/>
-                    <stop offset="55%" stop-color="#0d9488"/>
-                    <stop offset="100%" stop-color="#0f766e"/>
-                  </linearGradient>
-                </defs>
-                <rect width="220" height="220" fill="url(#aoiSportBg)"/>
-                <path d="M18 38 Q70 20 130 34 T210 26 L210 56 Q140 68 70 50 T18 62 Z" fill="#ffffff" opacity="0.55"/>
-                <path d="M174 36 C174 26, 190 26, 190 36 C190 46, 174 46, 174 36 Z" fill="#ffffff" opacity="0.75"/>
-                <path d="M138 34 C166 28, 192 52, 190 88 C188 112, 176 130, 166 138 C170 118, 168 96, 160 80 C162 102, 156 122, 146 132 C150 108, 146 80, 134 56 Z" fill="url(#aoiHairGrad)" stroke="#1e293b" stroke-width="1.5"/>
-                <path d="M134 32 C142 28, 150 36, 146 44 C142 48, 132 42, 134 32 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.3"/>
-                <path d="M62 96 C54 62, 68 30, 110 30 C152 30, 166 62, 158 96 C158 116, 152 132, 142 142 L78 142 C68 132, 62 116, 62 96 Z" fill="url(#aoiHairGrad)" stroke="#1e293b" stroke-width="1.5"/>
-                <path d="M97 142 L95 162 C72 164, 52 178, 44 220 L176 220 C168 178, 148 164, 125 162 L123 142 Z" fill="url(#aoiSkinGrad)" stroke="#c28568" stroke-width="1.2"/>
-                <path d="M97 146 Q110 156 123 146 L123 153 Q110 160 97 153 Z" fill="#fdba74" opacity="0.65"/>
-                <path d="M74 174 Q92 178 103 175 M146 174 Q128 178 117 175" fill="none" stroke="#d99b7e" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
-                <path d="M78 164 L88 164 Q110 190 132 164 L142 164 C146 184, 152 200, 156 220 L64 220 C68 200, 74 184, 78 164 Z" fill="url(#aoiTankGrad)" stroke="#0f766e" stroke-width="1.5"/>
-                <path d="M78 164 C74 184, 68 200, 64 220" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
-                <path d="M142 164 C146 184, 152 200, 156 220" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
-                <path d="M88 164 Q110 190 132 164" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
-                <path d="M73 198 Q110 206 147 198" fill="none" stroke="#5eead4" stroke-width="1.3" opacity="0.75"/>
-                <path d="M91 164 L110 198 L129 164" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
-                <path d="M106 197 L114 197 L115 204 L106 204 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
-                <path d="M70 96 C70 62, 150 62, 150 96 C150 116, 144 132, 132 142 C123 149, 115 152, 110 152 C105 152, 97 149, 88 142 C76 132, 70 116, 70 96 Z" fill="url(#aoiSkinGrad)" stroke="#c28568" stroke-width="1.3"/>
-                <path d="M79 89 Q90 84 100 88" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M120 88 Q130 84 141 89" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M78 103 Q90 93 101 103 Q99 114 90 115 Q80 114 78 103 Z" fill="#ffffff"/>
-                <path d="M82 103 C82 96, 98 96, 98 103 C98 111, 94 114, 90 114 C86 114, 82 111, 82 103 Z" fill="url(#aoiIrisGrad)"/>
-                <path d="M87 103 C87 100, 93 100, 93 103 C93 106, 91 107, 90 107 C89 107, 87 106, 87 103 Z" fill="#0f172a"/>
-                <path d="M75 101 Q89 91 102 102" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
-                <path d="M76 100 L73 97" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
-                <path d="M83 114 Q90 116 97 114" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
-                <path d="M84 99 C84 97, 88 97, 88 99 C88 101, 84 101, 84 99 Z" fill="#ffffff"/>
-                <path d="M93 108 C93 107, 95 107, 95 108 C95 109, 93 109, 93 108 Z" fill="#ffffff"/>
-                <path d="M119 103 Q130 93 142 103 Q140 114 130 115 Q121 114 119 103 Z" fill="#ffffff"/>
-                <path d="M122 103 C122 96, 138 96, 138 103 C138 111, 134 114, 130 114 C126 114, 122 111, 122 103 Z" fill="url(#aoiIrisGrad)"/>
-                <path d="M127 103 C127 100, 133 100, 133 103 C133 106, 131 107, 130 107 C129 107, 127 106, 127 103 Z" fill="#0f172a"/>
-                <path d="M118 102 Q131 91 145 101" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
-                <path d="M144 100 L147 97" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
-                <path d="M123 114 Q130 116 137 114" fill="none" stroke="#94a3b8" stroke-width="1.1" stroke-linecap="round"/>
-                <path d="M124 99 C124 97, 128 97, 128 99 C128 101, 124 101, 124 99 Z" fill="#ffffff"/>
-                <path d="M133 108 C133 107, 135 107, 135 108 C135 109, 133 109, 133 108 Z" fill="#ffffff"/>
-                <path d="M74 118 C74 114, 88 114, 88 118 C88 122, 74 122, 74 118 Z" fill="#fda4af" opacity="0.5"/>
-                <path d="M132 118 C132 114, 146 114, 146 118 C146 122, 132 122, 132 118 Z" fill="#fda4af" opacity="0.5"/>
-                <path d="M78 119 L80 116 M82 119 L84 116" stroke="#fb7185" stroke-width="1" stroke-linecap="round" opacity="0.65"/>
-                <path d="M136 119 L138 116 M140 119 L142 116" stroke="#fb7185" stroke-width="1" stroke-linecap="round" opacity="0.65"/>
-                <path d="M110 115 L109 120 L111 121" fill="none" stroke="#c28568" stroke-width="1.3" stroke-linecap="round"/>
-                <path d="M100 129 Q110 132 120 129 Q118 140 110 140 Q102 140 100 129 Z" fill="#fb7185" stroke="#be123c" stroke-width="1.2"/>
-                <path d="M104 136 Q110 134 116 136 Q114 140 110 140 Q106 140 104 136 Z" fill="#fda4af"/>
-                <path d="M64 100 C60 54, 82 32, 110 32 C138 32, 160 54, 156 100 C152 82, 145 70, 137 84 C133 68, 125 64, 118 86 C114 66, 105 64, 99 86 C93 66, 84 68, 79 84 C73 72, 68 82, 64 100 Z" fill="url(#aoiHairGrad)" stroke="#1e293b" stroke-width="1.5"/>
-                <path d="M66 86 C62 110, 66 136, 76 150 C72 132, 72 112, 76 92 Z" fill="url(#aoiHairGrad)" stroke="#1e293b" stroke-width="1.2"/>
-                <path d="M154 86 C158 110, 154 136, 144 150 C148 132, 148 112, 144 92 Z" fill="url(#aoiHairGrad)" stroke="#1e293b" stroke-width="1.2"/>
-                <path d="M67 66 Q110 52 153 66 L151 73 Q110 59 69 73 Z" fill="#14b8a6" stroke="#0f766e" stroke-width="1.2"/>
-                <path d="M72 68 Q110 56 148 68" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 4"/>
-              </svg>
-              <span class="absolute bottom-1 right-1 w-3 h-3 rounded-full bg-teal-500 border-2 border-white"></span>
+            <div id="sayaka-avatar-box" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-400 via-teal-500 to-emerald-500 border-2 border-sky-200 shadow-xs shrink-0 relative flex flex-col items-center justify-center text-white">
+              <span class="text-3xl leading-none select-none">🏃‍♀️</span>
+              <span class="text-[10px] font-extrabold tracking-wider mt-1 bg-white/20 px-2 py-0.5 rounded-full">AOI</span>
+              <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-teal-400 border-2 border-white"></span>
             </div>
 
             <div class="flex-1 min-w-0">
@@ -418,83 +337,13 @@
           <div id="ai-recommended-foods" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
         </div>
 
-        <!-- Card 2: Handsome Muscular Anime Coach "Takeru" -->
+        <!-- Card 2: Muscular Coach "Takeru" -->
         <div class="bg-gradient-to-br from-amber-50/90 via-white to-orange-50/80 rounded-3xl p-5 shadow-xs border border-amber-300/80 flex flex-col justify-between space-y-3">
           <div class="flex items-start gap-3.5">
-            <div id="takeru-avatar-box" class="w-24 h-24 rounded-2xl bg-gradient-to-br from-sky-300 via-amber-100 to-orange-200 border-2 border-orange-400 shadow-md shrink-0 overflow-hidden relative flex items-center justify-center">
-              <svg id="takeru-fallback-svg" viewBox="0 0 220 220" class="w-full h-full">
-                <defs>
-                  <linearGradient id="takeruSkyBg" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#7dd3fc"/>
-                    <stop offset="55%" stop-color="#e0f2fe"/>
-                    <stop offset="100%" stop-color="#fef08a"/>
-                  </linearGradient>
-                  <linearGradient id="takeruSkinGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#ffedd5"/>
-                    <stop offset="55%" stop-color="#fed7aa"/>
-                    <stop offset="100%" stop-color="#fdba74"/>
-                  </linearGradient>
-                  <linearGradient id="takeruMuscleShadow" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#fb923c"/>
-                    <stop offset="100%" stop-color="#ea580c"/>
-                  </linearGradient>
-                  <linearGradient id="takeruHairGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#334155"/>
-                    <stop offset="60%" stop-color="#1e293b"/>
-                    <stop offset="100%" stop-color="#0f172a"/>
-                  </linearGradient>
-                  <linearGradient id="takeruEyeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#0f172a"/>
-                    <stop offset="60%" stop-color="#c2410c"/>
-                    <stop offset="100%" stop-color="#f97316"/>
-                  </linearGradient>
-                </defs>
-                <rect width="220" height="220" fill="url(#takeruSkyBg)"/>
-                <path d="M182 32 C182 22, 198 22, 198 32 C198 42, 182 42, 182 32 Z" fill="#ffffff" opacity="0.75"/>
-                <path d="M26 42 C26 34, 38 34, 38 42 C38 50, 26 50, 26 42 Z" fill="#ffffff" opacity="0.65"/>
-                <path d="M62 114 C44 108, 22 116, 16 134 C12 148, 20 162, 34 162 C44 162, 52 154, 58 144 Z" fill="url(#takeruSkinGrad)" stroke="#9a3412" stroke-width="1.6"/>
-                <path d="M22 132 C24 116, 46 116, 48 134 C42 130, 30 130, 22 132 Z" fill="#fff7ed" opacity="0.7"/>
-                <path d="M16 142 C10 124, 14 98, 24 88 C32 82, 44 86, 44 98 C44 112, 38 132, 36 148 Z" fill="url(#takeruSkinGrad)" stroke="#9a3412" stroke-width="1.6"/>
-                <path d="M20 88 C20 76, 44 76, 44 88 C44 96, 38 100, 30 100 C22 100, 20 94, 20 88 Z" fill="url(#takeruSkinGrad)" stroke="#9a3412" stroke-width="1.6"/>
-                <path d="M25 84 L25 92 M31 83 L31 92 M37 84 L37 92" stroke="#9a3412" stroke-width="1.4" stroke-linecap="round"/>
-                <path d="M158 114 C176 108, 198 116, 204 134 C208 148, 200 162, 186 162 C176 162, 168 154, 162 144 Z" fill="url(#takeruSkinGrad)" stroke="#9a3412" stroke-width="1.6"/>
-                <path d="M198 132 C196 116, 174 116, 172 134 C178 130, 190 130, 198 132 Z" fill="#fff7ed" opacity="0.7"/>
-                <path d="M204 142 C210 124, 206 98, 196 88 C188 82, 176 86, 176 98 C176 112, 182 132, 184 148 Z" fill="url(#takeruSkinGrad)" stroke="#9a3412" stroke-width="1.6"/>
-                <path d="M176 88 C176 76, 200 76, 200 88 C200 96, 194 100, 186 100 C178 100, 176 94, 176 88 Z" fill="url(#takeruSkinGrad)" stroke="#9a3412" stroke-width="1.6"/>
-                <path d="M183 84 L183 92 M189 83 L189 92 M195 84 L195 92" stroke="#9a3412" stroke-width="1.4" stroke-linecap="round"/>
-                <path d="M62 116 Q86 94 110 96 Q134 94 158 116 L152 134 L68 134 Z" fill="url(#takeruSkinGrad)" stroke="#9a3412" stroke-width="1.5"/>
-                <path d="M92 86 L88 114 L132 114 L128 86 Z" fill="url(#takeruSkinGrad)"/>
-                <path d="M94 94 L104 112 M126 94 L116 112" stroke="#c2410c" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
-                <path d="M58 116 Q84 110 110 122 Q136 110 162 116 L154 220 L66 220 Z" fill="url(#takeruSkinGrad)" stroke="#9a3412" stroke-width="1.6"/>
-                <path d="M60 120 Q84 114 109 124 L109 156 Q82 162 59 148 Z" fill="url(#takeruSkinGrad)" stroke="#9a3412" stroke-width="1.6"/>
-                <path d="M62 145 Q84 156 108 152 L108 157 Q82 162 60 149 Z" fill="url(#takeruMuscleShadow)" opacity="0.45"/>
-                <path d="M160 120 Q136 114 111 124 L111 156 Q138 162 161 148 Z" fill="url(#takeruSkinGrad)" stroke="#9a3412" stroke-width="1.6"/>
-                <path d="M158 145 Q136 156 112 152 L112 157 Q138 162 160 149 Z" fill="url(#takeruMuscleShadow)" opacity="0.45"/>
-                <path d="M110 122 L110 216" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M84 162 Q97 166 110 162 Q123 166 136 162" fill="none" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M82 180 Q96 184 110 180 Q124 184 138 180" fill="none" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M84 198 Q97 202 110 198 Q123 202 136 198" fill="none" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M78 158 L76 210 M142 158 L144 210" stroke="#c2410c" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
-                <path d="M78 52 C78 24, 142 24, 142 52 C142 68, 138 80, 128 88 C121 94, 115 97, 110 97 C105 97, 99 94, 92 88 C82 80, 78 68, 78 52 Z" fill="#fff3e6" stroke="#9a3412" stroke-width="1.5"/>
-                <path d="M85 52 Q95 48 104 53" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
-                <path d="M135 52 Q125 48 116 53" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
-                <path d="M86 60 Q95 54 103 60 Q101 66 95 66 Q88 66 86 60 Z" fill="#ffffff"/>
-                <path d="M90 60 C90 55, 100 55, 100 60 C100 65, 97 66, 95 66 C92 66, 90 65, 90 60 Z" fill="url(#takeruEyeGrad)"/>
-                <path d="M85 59 Q95 53 104 60" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
-                <path d="M91 58 C91 56, 94 56, 94 58 C94 60, 91 60, 91 58 Z" fill="#ffffff"/>
-                <path d="M117 60 Q125 54 134 60 Q132 66 125 66 Q119 66 117 60 Z" fill="#ffffff"/>
-                <path d="M120 60 C120 55, 130 55, 130 60 C130 65, 128 66, 125 66 C123 66, 120 65, 120 60 Z" fill="url(#takeruEyeGrad)"/>
-                <path d="M116 60 Q125 53 135 59" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
-                <path d="M121 58 C121 56, 124 56, 124 58 C124 60, 121 60, 121 58 Z" fill="#ffffff"/>
-                <path d="M110 60 L108 70 L111 71" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-linecap="round"/>
-                <path d="M96 77 Q110 82 124 77 Q121 88 110 88 Q99 88 96 77 Z" fill="#ffffff" stroke="#9a3412" stroke-width="1.4"/>
-                <path d="M98 81 Q110 83 122 81" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-                <path d="M129 73 L129 83 M124 78 L134 78" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
-                <path d="M74 56 C70 28, 88 14, 110 14 C132 14, 150 28, 146 56 C142 42, 135 36, 128 48 C124 34, 116 32, 110 48 C104 32, 96 34, 92 48 C85 36, 78 42, 74 56 Z" fill="url(#takeruHairGrad)" stroke="#0f172a" stroke-width="1.5"/>
-                <path d="M84 22 L76 12 L94 18 M110 15 L112 6 L122 16 M134 20 L144 12 L140 24" fill="url(#takeruHairGrad)" stroke="#0f172a" stroke-width="1.3" stroke-linejoin="round"/>
-                <path d="M88 30 Q102 24 114 29" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
-              </svg>
-              <span class="absolute bottom-1 right-1 w-3 h-3 rounded-full bg-orange-500 border-2 border-white"></span>
+            <div id="takeru-avatar-box" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-500 border-2 border-orange-300 shadow-xs shrink-0 relative flex flex-col items-center justify-center text-white">
+              <span class="text-3xl leading-none select-none">💪</span>
+              <span class="text-[10px] font-extrabold tracking-wider mt-1 bg-white/20 px-2 py-0.5 rounded-full">TAKERU</span>
+              <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-orange-400 border-2 border-white"></span>
             </div>
 
             <div class="flex-1 min-w-0">
