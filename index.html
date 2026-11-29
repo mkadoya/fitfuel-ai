@@ -762,18 +762,6 @@
             <span id="self-update-btn-label">🚀 GitHubへ反映＆Androidアプリを最新化</span>
           </button>
 
-          <div class="pt-3 border-t border-indigo-100 space-y-2">
-            <label class="block text-xs font-extrabold text-slate-700">
-              🖼️ あおい＆たける画像をGitHubへアップロード（characters.png）
-            </label>
-            <p class="text-[11px] text-slate-500 leading-relaxed">
-              保存した「あおい＆たける」の横長イラストを選択すると、そのままGitHubへアップロードされ、左右に自動切り抜きして高画質表示されます。
-            </p>
-            <div class="flex items-center gap-2">
-              <input type="file" id="character-image-file-input" accept="image/*" onchange="uploadCharacterImageToGitHub(this)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer" />
-            </div>
-          </div>
-
           <div id="self-update-status-msg" class="hidden text-xs font-bold text-indigo-800 bg-white/90 px-3 py-2 rounded-xl border border-indigo-200"></div>
         </div>
       </div>
@@ -3699,88 +3687,6 @@
       } finally {
         if (btn) btn.disabled = false;
         if (btnLabel) btnLabel.textContent = '🚀 GitHubへ反映＆Androidアプリを最新化';
-      }
-    }
-
-    async function uploadCharacterImageToGitHub(inputEl) {
-      const file = inputEl?.files?.[0];
-      if (!file) return;
-
-      let cfg = appState.deployConfig || {};
-      if (!cfg.ghToken) {
-        await syncGoogleSheet(true);
-        cfg = appState.deployConfig || {};
-      }
-      const owner = (cfg.ghOwner || 'mkadoya').trim();
-      const repo = (cfg.ghRepo || 'fitfuel-ai').trim();
-      const token = (cfg.ghToken || '').trim();
-      const statusMsg = document.getElementById('self-update-status-msg');
-
-      if (!owner || !repo || !token) {
-        showToast('スプレッドシート「設定」タブの ghToken が読み込めていません', 'error');
-        return;
-      }
-
-      if (statusMsg) {
-        statusMsg.classList.remove('hidden');
-        statusMsg.textContent = '⏳ あおい＆たける画像を GitHub (characters.png) へアップロード中...';
-      }
-
-      try {
-        const base64Data = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const res = String(reader.result || '');
-            const commaIdx = res.indexOf(',');
-            resolve(commaIdx >= 0 ? res.slice(commaIdx + 1) : res);
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-
-        const apiEndpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/characters.png`;
-        const headers = {
-          'Authorization': `Bearer ${token}`,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        };
-
-        let sha = null;
-        const getRes = await fetch(apiEndpoint, { headers });
-        if (getRes.ok) {
-          const meta = await getRes.json();
-          sha = meta.sha || null;
-        }
-
-        const putRes = await fetch(apiEndpoint, {
-          method: 'PUT',
-          headers,
-          body: JSON.stringify({
-            message: `Upload characters.png (${new Date().toLocaleString('ja-JP')})`,
-            content: base64Data,
-            ...(sha ? { sha } : {})
-          })
-        });
-
-        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
-
-        // Apply immediately in current view via ObjectURL while GitHub Pages builds
-        const localPreviewUrl = URL.createObjectURL(file);
-        const aoiEl = document.getElementById('aoi-cropped-img');
-        const takeruEl = document.getElementById('takeru-cropped-img');
-        if (aoiEl) aoiEl.style.backgroundImage = `url('${localPreviewUrl}')`;
-        if (takeruEl) takeruEl.style.backgroundImage = `url('${localPreviewUrl}')`;
-
-        if (statusMsg) {
-          statusMsg.textContent = '✅ characters.png をGitHubへアップロードしました！約25秒後にGitHub Pages側にも反映されます。';
-        }
-        showToast('あおい＆たける画像をアップロードしました！');
-      } catch (err) {
-        console.error(err);
-        if (statusMsg) statusMsg.textContent = '❌ 画像アップロードに失敗しました。';
-        showToast('画像アップロードに失敗しました', 'error');
-      } finally {
-        inputEl.value = '';
       }
     }
 
