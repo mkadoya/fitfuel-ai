@@ -2,7 +2,7 @@
 <html lang="ja"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <title>FitFuel AI v2.6</title>
+  <title>FitFuel AI v2.7</title>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0d9488">
@@ -27,7 +27,7 @@
           </div>
           <span class="font-extrabold text-sm sm:text-base tracking-tight">FitFuel <span class="bg-gradient-to-r from-teal-600 to-emerald-500 bg-clip-text text-transparent">AI</span></span>
         </button>
-        <button type="button" id="ver-badge" onclick="FF.diag()" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200">v2.6</button>
+        <button type="button" id="ver-badge" onclick="FF.diag()" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200">v2.7</button>
       </div>
       <div class="flex items-center gap-0.5 bg-slate-100 px-1 py-1 rounded-full border border-slate-200/80">
         <button type="button" onclick="FF.moveDate(-1)" class="p-1 rounded-full hover:bg-white text-slate-600" aria-label="前日">‹</button>
@@ -42,7 +42,7 @@
         </button>
         <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
           <button type="button" onclick="FF.tab('dashboard')" data-nav="dashboard" class="nav-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600">ホーム</button>
-          <button type="button" onclick="FF.openMeal('staples')" class="px-3 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white">＋ 食事記録</button>
+          <button type="button" onclick="FF.openMeal()" class="px-3 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white">＋ 食事記録</button>
           <button type="button" onclick="FF.tab('settings')" data-nav="settings" class="nav-btn px-3 py-1 rounded-lg text-xs font-bold bg-white text-teal-700 shadow-2xs">目標</button>
         </nav>
       </div>
@@ -59,7 +59,7 @@
       <span>ホーム</span>
     </button>
     <div class="flex flex-col items-center -mt-7">
-      <button type="button" onclick="FF.openMeal('staples')" class="w-14 h-14 rounded-full bg-gradient-to-tr from-teal-600 via-emerald-500 to-cyan-400 text-white flex items-center justify-center shadow-lg shadow-teal-500/35 ring-4 ring-white active:scale-95 transition" aria-label="食事を記録する">
+      <button type="button" onclick="FF.openMeal()" class="w-14 h-14 rounded-full bg-gradient-to-tr from-teal-600 via-emerald-500 to-cyan-400 text-white flex items-center justify-center shadow-lg shadow-teal-500/35 ring-4 ring-white active:scale-95 transition" aria-label="食事を記録する">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" x2="12" y1="5" y2="19"></line><line x1="5" x2="19" y1="12" y2="12"></line></svg>
       </button>
       <span class="text-[10px] font-extrabold bg-gradient-to-r from-teal-700 to-emerald-600 bg-clip-text text-transparent mt-1">食事記録</span>
@@ -79,7 +79,7 @@
 
   <script id="app-script">
   (()=>{
-    const VER='v2.6',SID='1HQkSHlGv6MoO7E4oE3slLMJGNKF70QYYEkuyKGLBJyU',KEY='fitfuel_v24';
+    const VER='v2.7',SID='1HQkSHlGv6MoO7E4oE3slLMJGNKF70QYYEkuyKGLBJyU',KEY='fitfuel_v24';
     const SLOTS=[{k:'breakfast',l:'朝食',e:'🌅',bg:'bg-amber-50'},{k:'lunch',l:'昼食',e:'☀️',bg:'bg-orange-50'},{k:'dinner',l:'夕食',e:'🌙',bg:'bg-indigo-50'},{k:'snack',l:'間食',e:'☕',bg:'bg-emerald-50'}];
     const SLMAP={breakfast:'朝食',lunch:'昼食',dinner:'夕食',snack:'間食'};
     const DEF_STAPLES=[
@@ -102,16 +102,15 @@
     const mealSig=(dk,sl,n,k)=>`${dk}|${sl}|${String(n).trim()}|${Math.round(+k||0)}`;
     const daysUntil=ds=>{if(!ds)return-1;const a=todayISO().split('-').map(Number),b=ds.split('-').map(Number);return Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/864e5);};
 
-    let S={date:todayISO(),tab:'dashboard',mSlot:'breakfast',meals:{},delSigs:[],daily:{},body:{},garmin:{},
+    let S={date:todayISO(),tab:'dashboard',mSlot:'',meals:{},delSigs:[],daily:{},body:{},garmin:{},
       goal:{raceName:'湘南国際マラソン',raceDate:'2026-12-06',raceTime:'3:29:00',raceDesc:'',targetWeight:66,targetFat:14.5,deadline:'2026-12-31',bmr:1609,neat:483,avgG:210,cut:350},
       cfg:{owner:'mkadoya',repo:'fitfuel-ai',path:'index.html',token:'',gasUrl:''},syncInfo:'未同期'};
-    let charts={},errs=[],pendingAdd=null,pendingDel=null,chatMode='nutrition',staplesCache=[],syncing=false;
+    let charts={},errs=[],pendingAdd=null,pendingDel=null,staplesCache=[],syncing=false;
 
     window.addEventListener('error',e=>errs.push(e.message));
     const load=()=>{try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p){S={...S,...p,date:todayISO(),delSigs:Array.isArray(p.delSigs)?p.delSigs:[],goal:{...S.goal,...(p.goal||{})},cfg:{...S.cfg,...(p.cfg||{})}};}}catch(e){}};
     const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
     const toast=(m,err)=>{const b=$('toast-banner');if(!b)return;$('toast-icon').textContent=err?'⚠️':'✔';$('toast-icon').className=err?'text-rose-400':'text-teal-400';$('toast-msg').textContent=m;b.classList.remove('hidden');clearTimeout(window.__tt);window.__tt=setTimeout(()=>b.classList.add('hidden'),3500);};
-
     const cleanNoise=()=>{try{const f3=String.fromCharCode(96,96,96),q3=String.fromCharCode(39,39,39);[document.documentElement,document.body].forEach(r=>r&&Array.from(r.childNodes).forEach(n=>{if(n.nodeType===3&&(n.nodeValue.includes(f3)||n.nodeValue.includes(q3)||/^html$/i.test(n.nodeValue.trim())))n.remove();}));}catch(e){}};
 
     // GVIZ fetch + JSONP fallback
@@ -262,72 +261,39 @@
     const latestBody=dk=>{const ks=Object.keys(S.body).sort();if(!ks.length)return null;const el=ks.filter(k=>k<=dk),pk=el.length?el[el.length-1]:ks[ks.length-1];return{date:pk,...S.body[pk]};};
     const last7=()=>{const[y,m,d]=S.date.split('-').map(Number),a=[];for(let i=6;i>=0;i--){const dt=new Date(Date.UTC(y,m-1,d-i));a.push(dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0'));}return a;};
 
-    // Action-focused personalized commentary builders (no redundant/noisy numbers)
+    // Action-focused commentary builders
     const buildAoiComment=(t,meals,kc,p,f,c,tr,days,b)=>{
-      const remK=t.kcal-kc,remP=Math.max(0,Math.round(t.p-p)),remF=Math.round(t.f-f);
-      const lines=[];
+      const remK=t.kcal-kc,remP=Math.max(0,Math.round(t.p-p)),remF=Math.round(t.f-f),lines=[];
       if(!meals.length){
         lines.push(`おはようございます！今日は ${t.kcal.toLocaleString()}kcal を目安に、バランスよく食事を組み立てていきましょう✨`);
-        if(days>=0&&days<=7){
-          lines.push(`${S.goal.raceName}まであと${days}日の大切な調整期ですね。揚げ物など脂質は控えめにしつつ、主食の白米やうどんでしっかり炭水化物を補給して、レースに向けたグリコーゲンを蓄えていきましょう！`);
-        }else if(tr){
-          lines.push(`今日はランお疲れさまです！運動後なるべく早めのタイミングでタンパク質と糖質をセットで摂ると、筋肉の修復と疲労回復がぐっと早まりますよ。`);
-        }else{
-          lines.push(`まずは朝食で卵や納豆・焼き魚などからしっかりタンパク質を確保すると、1日の代謝が安定して間食の食べ過ぎも自然と防げます。`);
-        }
+        if(days>=0&&days<=7)lines.push(`${S.goal.raceName}まであと${days}日の大切な調整期ですね。揚げ物など脂質は控えめにしつつ、主食の白米やうどんでしっかり炭水化物を補給して、レースに向けたグリコーゲンを蓄えていきましょう！`);
+        else if(tr)lines.push(`今日はランお疲れさまです！運動後なるべく早めのタイミングでタンパク質と糖質をセットで摂ると、筋肉の修復と疲労回復がぐっと早まりますよ。`);
+        else lines.push(`まずは朝食で卵や納豆・焼き魚などからしっかりタンパク質を確保すると、1日の代謝が安定して間食の食べ過ぎも自然と防げます。`);
         lines.push(`こまめな水分補給と温かい汁物も意識しながら、今日も一緒に理想の栄養バランスを作っていきましょうね🥗`);
       }else{
-        if(remK<0){
-          lines.push(`今日は目標を少し上回っていますが、無理に食事を抜く必要はありません。次の食事や明日で油ものを少し控えめにして、緩やかに整えていきましょうね✨`);
-        }else if(remK<250){
-          lines.push(`ここまで目標ラインにぴったりの素晴らしいコントロールです！無理なく綺麗に収まっていてお見事ですね✨`);
-        }else{
-          lines.push(`ここまで順調に食べられていますね！まだあと ${remK.toLocaleString()}kcal ほど余裕があるので、次の食事もしっかり楽しんで大丈夫ですよ✨`);
-        }
-        if(remF<-5){
-          lines.push(`脂質が少し多めになっているので、次は鶏むね肉や白身魚、豆腐、ノンオイルドレッシングなどあっさりした和食メニューを選ぶとバランスが綺麗に整います。`);
-        }else if(remP>=25){
-          lines.push(`タンパク質がもう少しほしいところ！サラダチキンや納豆＋卵、ホエイプロテインなどを1品プラスすると、余分な脂質を抑えながら効率よく補えますよ。`);
-        }else{
-          lines.push(`タンパク質と脂質のバランスがとても優秀です！エネルギー切れを防ぐために、ご飯や果物など良質な糖質も恐れずにしっかり取り入れていきましょう。`);
-        }
-        if(days>=0&&days<=7){
-          lines.push(`本番まであと${days}日なので、生ものや脂っこいものは避けて、胃腸にやさしい消化のよい和食中心でコンディションを整えていきましょう🍚`);
-        }else if(b&&b.weight){
-          const dw=+(b.weight-S.goal.targetWeight).toFixed(1);
-          lines.push(dw>0?`目標体重に向けて、筋肉を落とさない高タンパク設計で着実に進めています。焦らずこの調子で続けていきましょうね💪`:`体重も素晴らしい仕上がりです！今の良質な食習慣をそのままキープしていきましょう✨`);
-        }
+        if(remK<0)lines.push(`今日は目標を少し上回っていますが、無理に食事を抜く必要はありません。次の食事や明日で油ものを少し控えめにして、緩やかに整えていきましょうね✨`);
+        else if(remK<250)lines.push(`ここまで目標ラインにぴったりの素晴らしいコントロールです！無理なく綺麗に収まっていてお見事ですね✨`);
+        else lines.push(`ここまで順調に食べられていますね！まだあと ${remK.toLocaleString()}kcal ほど余裕があるので、次の食事もしっかり楽しんで大丈夫ですよ✨`);
+        if(remF<-5)lines.push(`脂質が少し多めになっているので、次は鶏むね肉や白身魚、豆腐、ノンオイルドレッシングなどあっさりした和食メニューを選ぶとバランスが綺麗に整います。`);
+        else if(remP>=25)lines.push(`タンパク質がもう少しほしいところ！サラダチキンや納豆＋卵、ホエイプロテインなどを1品プラスすると、余分な脂質を抑えながら効率よく補えますよ。`);
+        else lines.push(`タンパク質と脂質のバランスがとても優秀です！エネルギー切れを防ぐために、ご飯や果物など良質な糖質も恐れずにしっかり取り入れていきましょう。`);
+        if(days>=0&&days<=7)lines.push(`本番まであと${days}日なので、生ものや脂っこいものは避けて、胃腸にやさしい消化のよい和食中心でコンディションを整えていきましょう🍚`);
+        else if(b&&b.weight){const dw=+(b.weight-S.goal.targetWeight).toFixed(1);lines.push(dw>0?`目標体重に向けて、筋肉を落とさない高タンパク設計で着実に進めています。焦らずこの調子で続けていきましょうね💪`:`体重も素晴らしい仕上がりです！今の良質な食習慣をそのままキープしていきましょう✨`);}
       }
       return lines.join('\n');
     };
 
     const buildTakeruComment=(t,meals,kc,p,tr,days,b)=>{
-      const garKeys=Object.keys(S.garmin).sort().reverse(),lastRun=garKeys.length?S.garmin[garKeys[0]]:null;
-      const lines=[];
-      if(days>0&&days<=7){
-        lines.push(`いよいよ ${S.goal.raceName} まであと${days}日だぜ！目標タイム ${S.goal.raceTime} に向けて、ここからは「疲労を抜いてキレを出す」最終仕上げフェーズだ🔥`);
-      }else if(days===0){
-        lines.push(`ついに ${S.goal.raceName} 当日だな！これまで積み上げてきた自分を信じて、前半は冷静にペースを刻み、後半に力を出し切ろうぜ🔥`);
-      }else if(days>7){
-        lines.push(`${S.goal.raceName}（目標 ${S.goal.raceTime}）まであと${days}日！1日1日の積み重ねが後半30km以降の粘りにつながるぜ💪`);
-      }else{
-        lines.push(`理想の走れるカラダに向けて、今日もいいコンディションを作っていこうぜ💪`);
-      }
-
-      if(tr){
-        lines.push(`今日の ${tr.dist.toFixed(1)}km ラン、ナイスファイト！走ったあとの筋繊維は栄養を欲してるから、タンパク質と糖質をしっかり入れて超回復を狙おうぜ。`);
-      }else if(lastRun){
-        lines.push(`今日は休養日だな！先日の ${lastRun.dist.toFixed(1)}km ランの疲労をしっかり抜くのも立派なトレーニングだ。軽いストレッチや入浴、十分な睡眠で脚をフレッシュに戻しておこう。`);
-      }else{
-        lines.push(`今日は休養・調整のタイミングだな！休む日にこそ筋肉の回復とエネルギー充填が進むから、焦らずカラダを労わって次の一本に備えようぜ。`);
-      }
-
-      if(b&&b.weight){
-        const dw=+(b.weight-S.goal.targetWeight).toFixed(1);
-        lines.push(dw>0?`体重は目標まであと ${dw.toFixed(1)}kg！食事を極端に削るんじゃなくて、タンパク質を切らさず筋肉を守りながら体脂肪だけキレよく削っていこうぜ⚡`:`体重もバッチリ仕上がってるな！本番でエネルギー切れを起こさないよう、しっかり燃える燃料を入れて万全の状態で臨もうぜ⚡`);
-      }else{
-        lines.push(`毎日の食事と睡眠を味方につけて、最後までバテない走れるカラダを仕上げていこうぜ⚡`);
-      }
+      const garKeys=Object.keys(S.garmin).sort().reverse(),lastRun=garKeys.length?S.garmin[garKeys[0]]:null,lines=[];
+      if(days>0&&days<=7)lines.push(`いよいよ ${S.goal.raceName} まであと${days}日だぜ！目標タイム ${S.goal.raceTime} に向けて、ここからは「疲労を抜いてキレを出す」最終仕上げフェーズだ🔥`);
+      else if(days===0)lines.push(`ついに ${S.goal.raceName} 当日だな！これまで積み上げてきた自分を信じて、前半は冷静にペースを刻み、後半に力を出し切ろうぜ🔥`);
+      else if(days>7)lines.push(`${S.goal.raceName}（目標 ${S.goal.raceTime}）まであと${days}日！1日1日の積み重ねが後半30km以降の粘りにつながるぜ💪`);
+      else lines.push(`理想の走れるカラダに向けて、今日もいいコンディションを作っていこうぜ💪`);
+      if(tr)lines.push(`今日の ${tr.dist.toFixed(1)}km ラン、ナイスファイト！走ったあとの筋繊維は栄養を欲してるから、タンパク質と糖質をしっかり入れて超回復を狙おうぜ。`);
+      else if(lastRun)lines.push(`今日は休養日だな！先日の ${lastRun.dist.toFixed(1)}km ランの疲労をしっかり抜くのも立派なトレーニングだ。軽いストレッチや入浴、十分な睡眠で脚をフレッシュに戻しておこう。`);
+      else lines.push(`今日は休養・調整のタイミングだな！休む日にこそ筋肉の回復とエネルギー充填が進むから、焦らずカラダを労わって次の一本に備えようぜ。`);
+      if(b&&b.weight){const dw=+(b.weight-S.goal.targetWeight).toFixed(1);lines.push(dw>0?`体重は目標まであと ${dw.toFixed(1)}kg！食事を極端に削るんじゃなくて、タンパク質を切らさず筋肉を守りながら体脂肪だけキレよく削っていこうぜ⚡`:`体重もバッチリ仕上がってるな！本番でエネルギー切れを起こさないよう、しっかり燃える燃料を入れて万全の状態で臨もうぜ⚡`);}
+      else lines.push(`毎日の食事と睡眠を味方につけて、最後までバテない走れるカラダを仕上げていこうぜ⚡`);
       return lines.join('\n');
     };
 
@@ -398,29 +364,23 @@
 
         <div class="grid grid-cols-1 gap-3">
           <div class="rounded-3xl p-4 sm:p-5 border border-sky-200/90 bg-gradient-to-br from-sky-50/90 via-white to-teal-50/80 shadow-xs space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-sky-100 border-2 border-sky-200 shrink-0 overflow-hidden shadow-2xs"><img src="./aoi.jpg" data-f="aoi.jpg" onerror="${imgErr}" alt="あおい" class="w-full h-full object-cover object-top"/></div>
-                <div class="min-w-0">
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-600 text-white">スポーツ管理栄養士</span>
-                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">あおい（栄養アドバイス）</h3>
-                </div>
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-sky-100 border-2 border-sky-200 shrink-0 overflow-hidden shadow-2xs"><img src="./aoi.jpg" data-f="aoi.jpg" onerror="${imgErr}" alt="あおい" class="w-full h-full object-cover object-top"/></div>
+              <div class="min-w-0">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-600 text-white">スポーツ管理栄養士</span>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">あおい（栄養アドバイス）</h3>
               </div>
-              <button type="button" onclick="FF.openChat('nutrition')" class="text-xs font-extrabold text-sky-700 bg-white hover:bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200 shadow-2xs shrink-0">相談する</button>
             </div>
             <div class="rounded-2xl bg-white/85 border border-sky-100 p-3.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed whitespace-pre-line font-medium">${esc(aoiMsg)}</div>
           </div>
 
           <div class="rounded-3xl p-4 sm:p-5 border border-amber-200/90 bg-gradient-to-br from-amber-50/90 via-white to-orange-50/80 shadow-xs space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 border-2 border-amber-200 shrink-0 overflow-hidden shadow-2xs"><img src="./takeru.jpg" data-f="takeru.jpg" onerror="${imgErr}" alt="たける" class="w-full h-full object-cover object-top"/></div>
-                <div class="min-w-0">
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-600 text-white">筋肉＆ラン推進コーチ</span>
-                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">たける（コーチコメント）</h3>
-                </div>
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 border-2 border-amber-200 shrink-0 overflow-hidden shadow-2xs"><img src="./takeru.jpg" data-f="takeru.jpg" onerror="${imgErr}" alt="たける" class="w-full h-full object-cover object-top"/></div>
+              <div class="min-w-0">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-600 text-white">筋肉＆ラン推進コーチ</span>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">たける（コーチコメント）</h3>
               </div>
-              <button type="button" onclick="FF.openChat('fitness')" class="text-xs font-extrabold text-orange-700 bg-white hover:bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200 shadow-2xs shrink-0">相談する</button>
             </div>
             <div class="rounded-2xl bg-white/85 border border-amber-100 p-3.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed whitespace-pre-line font-medium">${esc(takeruMsg)}</div>
           </div>
@@ -430,13 +390,13 @@
           <div class="flex justify-between px-1"><h2 class="text-base font-extrabold">🍴 今日の食事記録</h2><span class="text-xs font-bold text-slate-500">${meals.length}品記録済み</span></div>
           ${SLOTS.map(s=>{const its=meals.filter(m=>m.slot===s.k),sk=its.reduce((a,m)=>a+(m.kcal||0),0);return`
             <div class="card space-y-2">
-              <div class="flex justify-between items-center"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-2xl ${s.bg} flex items-center justify-center">${s.e}</div><div><h3 class="text-sm font-extrabold">${s.l}</h3><div class="text-xs font-bold text-slate-400">${sk.toLocaleString()} kcal</div></div></div><button type="button" onclick="FF.openMeal('staples','${s.k}')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-teal-50 text-xs font-extrabold">＋ 追加</button></div>
+              <div class="flex justify-between items-center"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-2xl ${s.bg} flex items-center justify-center">${s.e}</div><div><h3 class="text-sm font-extrabold">${s.l}</h3><div class="text-xs font-bold text-slate-400">${sk.toLocaleString()} kcal</div></div></div><button type="button" onclick="FF.openMeal('${s.k}')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-teal-50 text-xs font-extrabold">＋ 追加</button></div>
               ${its.length?`<div class="divide-y divide-slate-100">${its.map(it=>`<div class="py-2 flex justify-between items-center gap-2"><div class="min-w-0 flex-1"><div class="text-xs sm:text-sm font-bold truncate">${esc(it.name)}</div><div class="text-[11px] text-slate-500"><strong class="text-slate-800">${it.kcal} kcal</strong> | P:${it.p}g / F:${it.f}g / C:${it.c}g</div></div><button type="button" onclick="FF.askDel('${esc(it.id)}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50">🗑</button></div>`).join('')}</div>`:'<div class="py-3 text-center text-xs font-semibold text-slate-400">まだ記録がありません</div>'}
             </div>`;}).join('')}
         </div>
 
         <div class="card space-y-4">
-          <div class="flex justify-between items-start"><div><span class="text-[11px] font-bold text-teal-600">統合データ推移</span><h2 class="text-lg font-extrabold">カロリー &amp; PFC 週間推移</h2></div><button type="button" onclick="FF.csv()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">📥 CSV出力</button></div>
+          <div><span class="text-[11px] font-bold text-teal-600">統合データ推移</span><h2 class="text-lg font-extrabold">カロリー &amp; PFC 週間推移</h2></div>
           <div class="rounded-2xl border border-slate-100 bg-slate-50/40 p-3"><h3 class="text-xs font-extrabold mb-2">摂取カロリー vs 目標ライン (kcal)</h3><div class="h-52"><canvas id="ch-cal"></canvas></div></div>
           <div class="rounded-2xl border border-slate-100 bg-slate-50/40 p-3"><h3 class="text-xs font-extrabold mb-2">PFC 摂取量推移 (g)</h3><div class="h-52"><canvas id="ch-pfc"></canvas></div></div>
         </div>
@@ -466,7 +426,6 @@
     const renderSet=()=>{
       const g=S.goal,b=latestBody(S.date),cw=b?b.weight:68.3,cf=b&&b.fat?b.fat:15.6,dw=+(g.targetWeight-cw).toFixed(1),df=+(g.targetFat-cf).toFixed(1);
       const t=getTargets(S.date),dl=daysUntil(g.raceDate),rd=g.raceDate?g.raceDate.split('-'):['2026','12','06'];
-      const bmr=g.bmr||1609,neat=g.neat||483,ga=g.avgG||210,dc=S.cfg;
       const wp=Math.max(10,Math.min(100,Math.round(100-Math.abs(dw)*15))),fp=Math.max(10,Math.min(100,Math.round(100-Math.abs(df)*12)));
 
       $('app-main').innerHTML=`
@@ -505,52 +464,37 @@
             <div class="p-2 rounded-2xl bg-amber-50 border border-amber-100"><div class="text-[11px] font-extrabold text-amber-700">F 脂質</div><div class="text-base font-extrabold">${t.f}g</div><div class="text-[10px] text-slate-500">${t.f*9} kcal</div></div>
             <div class="p-2 rounded-2xl bg-emerald-50 border border-emerald-100"><div class="text-[11px] font-extrabold text-emerald-700">C 炭水化物</div><div class="text-base font-extrabold">${t.c}g</div><div class="text-[10px] text-slate-500">${t.c*4} kcal</div></div>
           </div>
-          <div class="rounded-2xl border border-slate-100 p-3.5 space-y-2 text-xs font-bold">
-            <div class="flex justify-between"><span>① 基礎代謝 (BMR)</span><span>${bmr.toLocaleString()} kcal</span></div>
-            <div class="flex justify-between"><span>② 日常活動代謝 (NEAT)</span><span class="text-sky-600">+ ${neat.toLocaleString()} kcal</span></div>
-            <div class="flex justify-between"><span>③ Garmin 普段の運動量平均</span><span class="text-orange-600">+ ${ga.toLocaleString()} kcal</span></div>
-            <div class="pt-2 border-t border-slate-100 flex justify-between font-extrabold"><span>合計消費カロリー目安 (TDEE)</span><span>${(bmr+neat+ga).toLocaleString()} kcal</span></div>
-            <div class="p-2 rounded-xl bg-teal-50 flex justify-between font-extrabold"><span>④ 減量調整（${g.deadline}までに ${dw}kg）</span><span class="text-teal-700">- ${g.cut||350} kcal</span></div>
-          </div>
         </div>
 
         <div class="rounded-3xl p-5 bg-teal-50/40 border border-teal-200 space-y-3">
-          <h3 class="text-base font-extrabold">🎯 大会目標・目標体重の更新</h3>
+          <div><span class="text-[10px] font-extrabold text-teal-600">RACE GOAL SETTINGS</span><h3 class="text-base font-extrabold">🏁 大会目標の設定</h3></div>
           <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
-            <div><label class="text-xs font-bold text-slate-700">🏁 大会名</label><input id="f-rname" class="inp mt-1" value="${esc(g.raceName)}"/></div>
+            <div><label class="text-xs font-bold text-slate-700">大会名</label><input id="f-rname" class="inp mt-1" value="${esc(g.raceName)}"/></div>
             <div class="grid grid-cols-2 gap-2.5">
               <div><label class="text-xs font-bold text-slate-700">📅 大会開催日</label><input type="date" id="f-rdate" class="inp mt-1" value="${esc(g.raceDate)}"/></div>
               <div><label class="text-xs font-bold text-slate-700">⏱ 目標タイム</label><input id="f-rtime" class="inp mt-1 text-teal-800" value="${esc(g.raceTime)}"/></div>
             </div>
+            <button type="button" onclick="FF.saveRaceGoal()" class="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-extrabold">💾 大会目標を保存</button>
+          </div>
+        </div>
+
+        <div class="rounded-3xl p-5 bg-sky-50/40 border border-sky-200 space-y-3">
+          <div><span class="text-[10px] font-extrabold text-sky-600">WEIGHT GOAL SETTINGS</span><h3 class="text-base font-extrabold">⚖️ 体重・体脂肪目標の設定</h3></div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
             <div class="grid grid-cols-2 gap-2.5">
-              <div><label class="text-xs font-bold text-slate-700">⚖️ 目標体重 (kg)</label><input type="number" step="0.1" id="f-tw" class="inp mt-1" value="${g.targetWeight}"/></div>
-              <div><label class="text-xs font-bold text-slate-700">📉 目標体脂肪率 (%)</label><input type="number" step="0.1" id="f-tf" class="inp mt-1" value="${g.targetFat}"/></div>
+              <div><label class="text-xs font-bold text-slate-700">目標体重 (kg)</label><input type="number" step="0.1" id="f-tw" class="inp mt-1" value="${g.targetWeight}"/></div>
+              <div><label class="text-xs font-bold text-slate-700">目標体脂肪率 (%)</label><input type="number" step="0.1" id="f-tf" class="inp mt-1" value="${g.targetFat}"/></div>
             </div>
             <div><label class="text-xs font-bold text-slate-700">🎯 体重達成期限</label><input type="date" id="f-dl" class="inp mt-1" value="${esc(g.deadline)}"/></div>
-            <button type="button" onclick="FF.saveGoal()" class="w-full py-3 rounded-xl bg-teal-700 text-white text-xs sm:text-sm font-extrabold">💾 目標内容を保存</button>
+            <button type="button" onclick="FF.saveBodyGoal()" class="w-full py-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-extrabold">💾 体重・体脂肪目標を保存</button>
           </div>
-          <div class="flex gap-2"><input id="ai-goal-in" placeholder="AIに話しかけて更新（例：3月のフルでサブ3.5）" class="flex-1 px-3 py-2 rounded-2xl bg-white border border-slate-200 text-xs"/><button type="button" onclick="FF.aiGoal()" class="px-4 py-2 rounded-2xl bg-slate-900 text-white text-xs font-extrabold">✨ AI反映</button></div>
         </div>
 
         <div class="card border-indigo-200 space-y-3">
-          <div class="flex justify-between items-start gap-2">
-            <div><span class="text-[10px] font-extrabold text-indigo-600">ANDROID APP AUTO-DEPLOY</span><h3 class="text-base font-extrabold">📱 Androidアプリ GitHub最新化</h3></div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${dc.token?'bg-emerald-50 text-emerald-700 border border-emerald-200':'bg-amber-50 text-amber-700 border border-amber-200'}">${dc.token?'✅ 「設定」連携済':'⚠️ トークン未検出'}</span>
-          </div>
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-600 space-y-0.5">
-            <div>送信先: ${esc(dc.owner)}/${esc(dc.repo)} → ${esc(dc.path)}</div>
-            <div>トークン: ${dc.token?`検出済 (${dc.token.slice(0,6)}...${dc.token.slice(-4)})`:'未検出'}</div>
-            <div>GAS URL: ${dc.gasUrl?'検出済（シート自動追記ON）':'未設定'}</div>
-          </div>
+          <div><span class="text-[10px] font-extrabold text-indigo-600">ANDROID APP UPDATE</span><h3 class="text-base font-extrabold">📱 Androidアプリ 最新化</h3></div>
           <button type="button" id="btn-self-dep" onclick="FF.deploySelf()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white text-xs sm:text-sm font-extrabold shadow-md">
-            ⚡ いま開いている最新画面(${VER})をそのままGitHubへ反映（コピペ不要！）
+            ⚡ いま開いている最新画面(${VER})をそのままGitHubへ反映
           </button>
-          <details class="rounded-2xl border border-slate-200 p-3 space-y-2">
-            <summary class="text-xs font-bold text-slate-600 cursor-pointer">📋 手動でHTMLコードを貼り付けて反映する場合はこちら</summary>
-            <input type="password" id="dep-tk-ov" placeholder="トークン一時入力（任意）" class="inp text-xs font-mono mt-2"/>
-            <textarea id="dep-code" rows="4" placeholder="HTMLコードを貼り付け" class="w-full p-2 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] mt-2"></textarea>
-            <button type="button" id="btn-man-dep" onclick="FF.deployManual()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold mt-2">☁️ 貼り付けたコードをGitHubへ反映</button>
-          </details>
           <div id="dep-st" class="hidden p-3 rounded-xl text-xs font-bold"></div>
         </div>`;
 
@@ -559,26 +503,20 @@
       }
     };
 
-    // Modals
+    // Modals (Staples only + Confirm Add / Delete)
     const closeModal=()=>{$('modal-root').innerHTML='';pendingAdd=null;pendingDel=null;};
     const staples=()=>{const mp={};Object.values(S.meals).forEach(a=>(a||[]).forEach(m=>{const k=m.name.trim();if(!k)return;if(!mp[k])mp[k]={slot:m.slot,count:0,name:k,kcal:m.kcal,p:m.p,f:m.f,c:m.c};mp[k].count++;}));const r=Object.values(mp).sort((a,b)=>b.count-a.count);return r.length?r.slice(0,15):DEF_STAPLES;};
 
-    const openMeal=(tab='staples',slot)=>{
-      if(slot)S.mSlot=slot;staplesCache=staples();
-      const sBtns=SLOTS.map(s=>`<button type="button" onclick="FF.setMSlot('${s.k}')" data-ms="${s.k}" class="ms-btn py-2 rounded-full text-xs font-extrabold border ${S.mSlot===s.k?'bg-teal-600 text-white border-teal-600':'bg-white text-slate-700 border-slate-200'}">${s.e} ${s.l}</button>`).join('');
+    const openMeal=slot=>{
+      S.mSlot=slot||'';staplesCache=staples();
       $('modal-root').innerHTML=`<div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
         <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-          <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center"><h3 class="text-base font-extrabold">食事を記録する（朝・昼・晩・間食）</h3><button type="button" onclick="FF.closeM()" class="w-8 h-8 rounded-full hover:bg-slate-100 font-bold">✕</button></div>
-          <div class="grid grid-cols-2 border-b border-slate-200">
-            <button type="button" onclick="FF.openMeal('staples')" class="py-3 text-xs font-extrabold border-b-2 ${tab==='staples'?'border-teal-600 text-teal-700':'border-transparent text-slate-500'}">⚡ 定番（よく食べる順）</button>
-            <button type="button" onclick="FF.openMeal('text')" class="py-3 text-xs font-extrabold border-b-2 ${tab==='text'?'border-teal-600 text-teal-700':'border-transparent text-slate-500'}">🧀 文字で食事登録</button>
+          <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
+            <div><h3 class="text-base font-extrabold">⚡ 定番メニューから食事を記録</h3><p class="text-[11px] text-slate-400 font-semibold">よく食べる順（追加を押すと確認画面が開きます）</p></div>
+            <button type="button" onclick="FF.closeM()" class="w-8 h-8 rounded-full hover:bg-slate-100 font-bold">✕</button>
           </div>
-          <div class="p-4 overflow-y-auto space-y-3">
-            ${tab==='staples'?`<div class="space-y-2.5">${staplesCache.map((it,i)=>`<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-2"><div class="min-w-0 flex-1"><div class="flex gap-1.5 mb-1"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${SLMAP[it.slot]||'朝食'}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-teal-700 border border-teal-200">${it.count}回</span></div><div class="text-xs sm:text-sm font-extrabold truncate">${esc(it.name)}</div><div class="text-[11px] font-bold text-slate-500">${it.kcal} kcal (P:${it.p}g / F:${it.f}g / C:${it.c}g)</div></div><button type="button" onclick="FF.askAdd(${i})" class="px-4 py-2 rounded-full bg-teal-600 text-white text-xs font-extrabold shrink-0">追加</button></div>`).join('')}</div>`:`
-              <div class="grid grid-cols-4 gap-1.5">${sBtns}</div>
-              <div class="flex gap-1.5 overflow-x-auto no-scrollbar">${['りんごを2かけ食べた','白米150gと納豆','サラダチキンとゆで卵'].map(ex=>`<button type="button" onclick="document.getElementById('txt-meal').value='${ex}'" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-bold">${ex}</button>`).join('')}</div>
-              <textarea id="txt-meal" rows="3" placeholder="食べた食事と量を自由に入力してください" class="w-full p-3 rounded-2xl border-2 border-teal-400 text-xs focus:outline-none"></textarea>
-              <button type="button" onclick="FF.calcTextMeal()" class="w-full py-3.5 rounded-2xl bg-slate-950 text-white text-xs sm:text-sm font-extrabold">✨ カロリー・PFCを計算して登録する</button>`}
+          <div class="p-4 overflow-y-auto space-y-2.5">
+            ${staplesCache.map((it,i)=>`<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-2"><div class="min-w-0 flex-1"><div class="flex gap-1.5 mb-1"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${SLMAP[it.slot]||'朝食'}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-teal-700 border border-teal-200">${it.count}回</span></div><div class="text-xs sm:text-sm font-extrabold truncate">${esc(it.name)}</div><div class="text-[11px] font-bold text-slate-500">${it.kcal} kcal (P:${it.p}g / F:${it.f}g / C:${it.c}g)</div></div><button type="button" onclick="FF.askAdd(${i})" class="px-4 py-2 rounded-full bg-teal-600 text-white text-xs font-extrabold shrink-0">追加</button></div>`).join('')}
           </div>
         </div></div>`;
     };
@@ -602,31 +540,7 @@
       </div></div>`;
     };
 
-    const openChat=mode=>{
-      chatMode=mode;const isN=mode==='nutrition',days=Math.max(0,daysUntil(S.goal.raceDate));
-      const intro=isN
-        ?`こんにちは！スポーツ管理栄養士のあおいです✨\n次の食事メニューや補食の選び方、大会前の食事調整など、気になることがあれば何でも気軽に相談してくださいね！`
-        :`お疲れさま！筋肉＆ラン推進コーチのたけるだぜ💪\n${esc(S.goal.raceName)}まであと${days}日！練習のペース配分や疲労抜き、減量と筋肉維持のコツなど、何でも聞いてくれよな🔥`;
-      $('modal-root').innerHTML=`<div class="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4"><div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-        <div class="p-4 border-b flex justify-between items-center ${isN?'bg-sky-50':'bg-amber-50'}"><div class="flex items-center gap-3"><img src="./${isN?'aoi':'takeru'}.jpg" class="w-10 h-10 rounded-full object-cover object-top border-2 border-white"/><div><h3 class="text-sm font-extrabold">${isN?'あおい':'たける'}</h3><p class="text-[11px] text-slate-500">${isN?'スポーツ管理栄養士':'筋肉＆ラン推進コーチ'}</p></div></div><button type="button" onclick="FF.closeM()" class="w-8 h-8 rounded-full bg-white font-bold">✕</button></div>
-        <div id="chat-log" class="p-4 overflow-y-auto space-y-2.5 flex-1 bg-slate-50 text-xs leading-relaxed"><div class="p-3 rounded-2xl bg-white border whitespace-pre-line">${intro}</div></div>
-        <div class="p-3 border-t bg-white flex gap-2"><input id="chat-in" onkeydown="if(event.key==='Enter')FF.sendChat()" placeholder="相談を入力..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 text-xs"/><button type="button" onclick="FF.sendChat()" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-extrabold">送信</button></div>
-      </div></div>`;
-    };
-
-    const buildChatReply=(mode,tx)=>{
-      const t=getTargets(S.date),meals=S.meals[S.date]||[],kc=meals.reduce((s,m)=>s+(m.kcal||0),0);
-      const remK=Math.max(0,t.kcal-kc),days=daysUntil(S.goal.raceDate);
-      if(mode==='nutrition'){
-        if(/夜|夕|晩|メニュー|何食べ/.test(tx))return`夕食はあと ${remK.toLocaleString()}kcal ほどを目安に「焼き鮭や鶏むね肉のグリル＋ご飯＋具だくさん味噌汁＋冷奴」のような和定食がぴったりです✨\n消化もよく、睡眠中のリカバリーにも最適ですよ！`;
-        if(/間食|おやつ|補食/.test(tx))return`間食には「ギリシャヨーグルト」「ゆで卵＋バナナ」「ホエイプロテイン」「素焼きアーモンド少量」がおすすめです✨\n脂質を抑えつつタンパク質やエネルギーを補えると理想的ですよ！`;
-        return`ご質問ありがとうございます！今日はあと ${remK.toLocaleString()}kcal ほどの余裕があります。\n${days>=0&&days<=7?`${S.goal.raceName}直前なので、脂っこいものを避けて消化のよい糖質とタンパク質を意識していきましょう✨`:'高タンパク・低脂質をベースに、野菜や海藻でビタミン・ミネラルも添えると体調がぐっと整いますよ✨'}`;
-      }
-      if(/走|ラン|練習|ペース|距離/.test(tx))return`ナイス意識だぜ！${days>=0&&days<=7?`大会まであと${days}日だから、ここからは距離を伸ばすより「短い距離でレースペースのキレを確認する刺激入れ＋十分な休養」が一番効くぜ🔥`:`目標 ${S.goal.raceTime} に向けて、ベースジョグで心肺を育てつつ週1〜2回のポイント練習でスピード持久力を上げていこうぜ🔥`}\n走った後はなるべく早めにタンパク質と糖質を補給して超回復を狙おう！`;
-      return`いい質問だぜ💪 筋肉をしっかり守りながら体脂肪を落としていくのがサブ3.5への最短ルートだ。\n焦らず、睡眠・食事・ランの3本柱を丁寧に積み上げていこうぜ🔥`;
-    };
-
-    // GitHub deploy
+    // GitHub self-deploy
     const toB64=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s);};
     const buildPristineSelfHtml=()=>{
       const cl=document.documentElement.cloneNode(true);
@@ -639,24 +553,13 @@
       const dp=cl.querySelector('#date-picker');if(dp)dp.removeAttribute('value');
       return'<!DOCTYPE html>\n'+cl.outerHTML;
     };
-    const stripFences=raw=>{
-      let c=String(raw||'').replace(/^\uFEFF/,'').trim(),f3=String.fromCharCode(96,96,96),q3=String.fromCharCode(39,39,39),ls=c.split(/\r?\n/);
-      while(ls.length&&(ls[0].trim().startsWith(f3)||ls[0].trim().startsWith(q3)||/^html$/i.test(ls[0].trim())))ls.shift();
-      while(ls.length&&(ls[ls.length-1].trim().startsWith(f3)||ls[ls.length-1].trim().startsWith(q3)))ls.pop();
-      c=ls.join('\n').trim();
-      const ds=c.search(/<!DOCTYPE\s+html/i),hs=ds!==-1?ds:c.search(/<html[\s>]/i),cm=c.match(new RegExp('<'+'/html\\s*>','ig'));
-      if(hs!==-1&&cm&&cm.length){const lc=cm[cm.length-1],ei=c.lastIndexOf(lc)+lc.length;if(ei>hs)c=c.slice(hs,ei);}
-      return c.trim();
-    };
-    const pushToGitHub=async(code,btnId)=>{
-      const st=$('dep-st'),btn=$(btnId);if(!st)return;
-      const hasEnd=new RegExp('<'+'/html\\s*>','i').test(code);
-      if(!hasEnd){st.className='p-3 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';st.textContent=`❌ コードが途中で切れています（${code.length}文字 / 終了タグ欠損）。上の「⚡コピペ不要で反映」ボタンをお使いください。`;st.classList.remove('hidden');return;}
+    const pushToGitHub=async code=>{
+      const st=$('dep-st'),btn=$('btn-self-dep');if(!st)return;
       if(btn)btn.disabled=true;
       st.className='p-3 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200';
-      st.textContent=`⏳ 設定タブ確認＆GitHubへ送信中...（${code.length.toLocaleString()}文字）`;st.classList.remove('hidden');
+      st.textContent=`⏳ GitHubへ最新コード(${VER})を反映中...`;st.classList.remove('hidden');
       try{const sr=await fetchSheet('設定');applyCfg(sr);save();}catch(e){}
-      const ov=($('dep-tk-ov')?.value||'').trim().replace(/[^\x21-\x7E]/g,''),tk=ov||(S.cfg.token||'').replace(/[^\x21-\x7E]/g,'');
+      const tk=(S.cfg.token||'').replace(/[^\x21-\x7E]/g,'');
       const ow=normGhId(S.cfg.owner||'mkadoya'),rp=normGhId(S.cfg.repo||'fitfuel-ai'),pt=normGhId(S.cfg.path||'index.html');
       if(!tk){if(btn)btn.disabled=false;st.className='p-3 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';st.textContent='❌ トークン未検出。スプレッドシート「設定」タブを確認してください。';return;}
       const api=`https://api.github.com/repos/${ow}/${rp}/contents/${pt}`;
@@ -670,7 +573,7 @@
       };
       try{
         let r=await put('Bearer');if(!r.ok&&r.st===401)r=await put('token');
-        if(r.ok){st.className='p-3 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';st.textContent=`✅ GitHub（${ow}/${rp}/${pt}・完全版 ${code.length.toLocaleString()}文字）へ反映完了！30〜60秒後に再読み込みして ${VER} をご確認ください。`;toast('GitHubへ完全反映しました！');}
+        if(r.ok){st.className='p-3 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';st.textContent=`✅ GitHubへの反映完了！30〜60秒後に再読み込みして ${VER} をご確認ください。`;toast('GitHubへ反映しました！');}
         else{st.className='p-3 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';st.textContent=`❌ GitHubエラー (${r.st}): ${r.m}`;}
       }catch(e){st.className='p-3 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';st.textContent='❌ 通信エラー: '+e.message;}
       finally{if(btn)btn.disabled=false;}
@@ -695,18 +598,10 @@
       moveDate:d=>{const[y,m,day]=S.date.split('-').map(Number),dt=new Date(Date.UTC(y,m-1,day+d));S.date=dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0');save();render();},
       setDate:v=>{if(v){S.date=v;save();render();}},
       today:()=>{S.date=todayISO();save();render();},
-      sync,openMeal,closeM:closeModal,askDel,openChat,
+      sync,openMeal,closeM:closeModal,askDel,
       diag:()=>{const b=$('diag-banner');if(b.style.display==='block'){b.style.display='none';return;}$('diag-text').textContent=`${VER} | 日付=${S.date} | 同期=${S.syncInfo} | HTML長=${document.documentElement.outerHTML.length} | Err=${errs.join('/')||'なし'}`;b.style.display='block';},
-      setMSlot:sl=>{S.mSlot=sl;document.querySelectorAll('.ms-btn').forEach(b=>b.className='ms-btn py-2 rounded-full text-xs font-extrabold border '+(b.dataset.ms===sl?'bg-teal-600 text-white border-teal-600':'bg-white text-slate-700 border-slate-200'));},
       setCSlot:sl=>{if(pendingAdd)pendingAdd.slot=sl;document.querySelectorAll('.cs-btn').forEach(b=>b.className='cs-btn py-1.5 rounded-xl text-[11px] font-extrabold '+(b.dataset.cs===sl?'bg-teal-600 text-white':'bg-slate-100 text-slate-700'));},
       askAdd:i=>{const it=staplesCache[i];if(it)showConfirmAdd({slot:S.mSlot||it.slot||'breakfast',name:it.name,kcal:it.kcal,p:it.p,f:it.f,c:it.c});},
-      calcTextMeal:()=>{
-        const txt=($('txt-meal')?.value||'').trim();if(!txt)return toast('食べたものを入力してください',true);
-        const rules=[[/りんご/,65,.2,.1,17.5],[/白米|ご飯|おにぎり/,235,3.8,.5,55.6],[/納豆/,95,8.3,5,6.1],[/卵|目玉焼き|ゆで卵/,76,6.2,5.2,.2],[/サラダチキン|鶏むね/,125,24.5,1.8,.5],[/プロテイン/,118,24,1.5,2.5]];
-        let k=0,p=0,f=0,c=0,m=0;rules.forEach(([r,rk,rp,rf,rc])=>{if(r.test(txt)){k+=rk;p+=rp;f+=rf;c+=rc;m=1;}});
-        if(!m){k=320;p=16;f=10;c=40;}
-        showConfirmAdd({slot:S.mSlot||'breakfast',name:txt,kcal:Math.round(k),p:+p.toFixed(1),f:+f.toFixed(1),c:+c.toFixed(1)});
-      },
       doAdd:async()=>{
         if(!pendingAdd)return;const it={...pendingAdd};closeModal();
         const nm={id:'meal_'+Date.now(),slot:it.slot,name:it.name,kcal:Math.round(it.kcal),p:+it.p.toFixed(1),f:+it.f.toFixed(1),c:+it.c.toFixed(1)};
@@ -723,16 +618,23 @@
         const ok=await writeSheet('deleteMeal',{date:S.date.replace(/-/g,'/'),slot:SLMAP[t.slot]||'朝食',name:t.name,kcal:t.kcal});
         toast(ok?`「${t.name}」をシートからも削除しました`:`「${t.name}」を削除しました`);
       },
-      sendChat:()=>{const inp=$('chat-in'),tx=(inp?.value||'').trim();if(!tx)return;inp.value='';const l=$('chat-log');l.innerHTML+=`<div class="p-3 rounded-2xl bg-teal-600 text-white ml-8">${esc(tx)}</div>`;setTimeout(()=>{l.innerHTML+=`<div class="p-3 rounded-2xl bg-white border mr-6 whitespace-pre-line">${esc(buildChatReply(chatMode,tx))}</div>`;l.scrollTop=l.scrollHeight;},220);},
-      csv:()=>{const rows=[['日付','区分','メニュー','カロリー','P','F','C']];Object.keys(S.meals).sort().forEach(dk=>(S.meals[dk]||[]).forEach(m=>rows.push([dk,SLMAP[m.slot]||m.slot,m.name,m.kcal,m.p,m.f,m.c])));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv;charset=utf-8;'}));a.download=`fitfuel_${S.date}.csv`;a.click();},
-      saveGoal:async()=>{
-        S.goal.raceName=$('f-rname').value.trim()||S.goal.raceName;S.goal.raceDate=$('f-rdate').value||S.goal.raceDate;S.goal.raceTime=$('f-rtime').value.trim()||S.goal.raceTime;
-        S.goal.targetWeight=parseFloat($('f-tw').value)||S.goal.targetWeight;S.goal.targetFat=parseFloat($('f-tf').value)||S.goal.targetFat;S.goal.deadline=$('f-dl').value||S.goal.deadline;
-        save();render();const ok=await writeSheet('saveGoal',{goal:S.goal});toast(ok?'目標をシートへ保存しました':'目標を保存しました');
+      saveRaceGoal:async()=>{
+        S.goal.raceName=$('f-rname').value.trim()||S.goal.raceName;
+        S.goal.raceDate=$('f-rdate').value||S.goal.raceDate;
+        S.goal.raceTime=$('f-rtime').value.trim()||S.goal.raceTime;
+        save();render();
+        const ok=await writeSheet('saveGoal',{goal:S.goal});
+        toast(ok?'大会目標をシートへ保存しました':'大会目標を保存しました');
       },
-      aiGoal:()=>{const inp=$('ai-goal-in'),tx=(inp?.value||'').trim();if(!tx)return;const wm=tx.match(/(\d{2}(?:\.\d)?)\s*kg/i);if(wm)S.goal.targetWeight=parseFloat(wm[1]);if(/サブ3\.5/.test(tx))S.goal.raceTime='3:29:00';S.goal.raceDesc=tx;inp.value='';save();render();toast('AI対話の内容を反映しました');},
-      deploySelf:()=>pushToGitHub(buildPristineSelfHtml(),'btn-self-dep'),
-      deployManual:()=>pushToGitHub(stripFences($('dep-code')?.value||''),'btn-man-dep')
+      saveBodyGoal:async()=>{
+        S.goal.targetWeight=parseFloat($('f-tw').value)||S.goal.targetWeight;
+        S.goal.targetFat=parseFloat($('f-tf').value)||S.goal.targetFat;
+        S.goal.deadline=$('f-dl').value||S.goal.deadline;
+        save();render();
+        const ok=await writeSheet('saveGoal',{goal:S.goal});
+        toast(ok?'体重・体脂肪目標をシートへ保存しました':'体重・体脂肪目標を保存しました');
+      },
+      deploySelf:()=>pushToGitHub(buildPristineSelfHtml())
     };
 
     cleanNoise();load();S.date=todayISO();render();sync(true);
