@@ -2,7 +2,7 @@
 <html lang="ja"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <title>FitFuel AI v2.4</title>
+  <title>FitFuel AI v2.6</title>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0d9488">
@@ -27,7 +27,7 @@
           </div>
           <span class="font-extrabold text-sm sm:text-base tracking-tight">FitFuel <span class="bg-gradient-to-r from-teal-600 to-emerald-500 bg-clip-text text-transparent">AI</span></span>
         </button>
-        <button type="button" id="ver-badge" onclick="FF.diag()" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200">v2.4</button>
+        <button type="button" id="ver-badge" onclick="FF.diag()" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200">v2.6</button>
       </div>
       <div class="flex items-center gap-0.5 bg-slate-100 px-1 py-1 rounded-full border border-slate-200/80">
         <button type="button" onclick="FF.moveDate(-1)" class="p-1 rounded-full hover:bg-white text-slate-600" aria-label="前日">‹</button>
@@ -79,7 +79,7 @@
 
   <script id="app-script">
   (()=>{
-    const VER='v2.4',SID='1HQkSHlGv6MoO7E4oE3slLMJGNKF70QYYEkuyKGLBJyU',KEY='fitfuel_v24';
+    const VER='v2.6',SID='1HQkSHlGv6MoO7E4oE3slLMJGNKF70QYYEkuyKGLBJyU',KEY='fitfuel_v24';
     const SLOTS=[{k:'breakfast',l:'朝食',e:'🌅',bg:'bg-amber-50'},{k:'lunch',l:'昼食',e:'☀️',bg:'bg-orange-50'},{k:'dinner',l:'夕食',e:'🌙',bg:'bg-indigo-50'},{k:'snack',l:'間食',e:'☕',bg:'bg-emerald-50'}];
     const SLMAP={breakfast:'朝食',lunch:'昼食',dinner:'夕食',snack:'間食'};
     const DEF_STAPLES=[
@@ -112,7 +112,6 @@
     const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
     const toast=(m,err)=>{const b=$('toast-banner');if(!b)return;$('toast-icon').textContent=err?'⚠️':'✔';$('toast-icon').className=err?'text-rose-400':'text-teal-400';$('toast-msg').textContent=m;b.classList.remove('hidden');clearTimeout(window.__tt);window.__tt=setTimeout(()=>b.classList.add('hidden'),3500);};
 
-    // Strip any stray fence text nodes if pasted manually into GitHub
     const cleanNoise=()=>{try{const f3=String.fromCharCode(96,96,96),q3=String.fromCharCode(39,39,39);[document.documentElement,document.body].forEach(r=>r&&Array.from(r.childNodes).forEach(n=>{if(n.nodeType===3&&(n.nodeValue.includes(f3)||n.nodeValue.includes(q3)||/^html$/i.test(n.nodeValue.trim())))n.remove();}));}catch(e){}};
 
     // GVIZ fetch + JSONP fallback
@@ -263,6 +262,75 @@
     const latestBody=dk=>{const ks=Object.keys(S.body).sort();if(!ks.length)return null;const el=ks.filter(k=>k<=dk),pk=el.length?el[el.length-1]:ks[ks.length-1];return{date:pk,...S.body[pk]};};
     const last7=()=>{const[y,m,d]=S.date.split('-').map(Number),a=[];for(let i=6;i>=0;i--){const dt=new Date(Date.UTC(y,m-1,d-i));a.push(dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0'));}return a;};
 
+    // Action-focused personalized commentary builders (no redundant/noisy numbers)
+    const buildAoiComment=(t,meals,kc,p,f,c,tr,days,b)=>{
+      const remK=t.kcal-kc,remP=Math.max(0,Math.round(t.p-p)),remF=Math.round(t.f-f);
+      const lines=[];
+      if(!meals.length){
+        lines.push(`おはようございます！今日は ${t.kcal.toLocaleString()}kcal を目安に、バランスよく食事を組み立てていきましょう✨`);
+        if(days>=0&&days<=7){
+          lines.push(`${S.goal.raceName}まであと${days}日の大切な調整期ですね。揚げ物など脂質は控えめにしつつ、主食の白米やうどんでしっかり炭水化物を補給して、レースに向けたグリコーゲンを蓄えていきましょう！`);
+        }else if(tr){
+          lines.push(`今日はランお疲れさまです！運動後なるべく早めのタイミングでタンパク質と糖質をセットで摂ると、筋肉の修復と疲労回復がぐっと早まりますよ。`);
+        }else{
+          lines.push(`まずは朝食で卵や納豆・焼き魚などからしっかりタンパク質を確保すると、1日の代謝が安定して間食の食べ過ぎも自然と防げます。`);
+        }
+        lines.push(`こまめな水分補給と温かい汁物も意識しながら、今日も一緒に理想の栄養バランスを作っていきましょうね🥗`);
+      }else{
+        if(remK<0){
+          lines.push(`今日は目標を少し上回っていますが、無理に食事を抜く必要はありません。次の食事や明日で油ものを少し控えめにして、緩やかに整えていきましょうね✨`);
+        }else if(remK<250){
+          lines.push(`ここまで目標ラインにぴったりの素晴らしいコントロールです！無理なく綺麗に収まっていてお見事ですね✨`);
+        }else{
+          lines.push(`ここまで順調に食べられていますね！まだあと ${remK.toLocaleString()}kcal ほど余裕があるので、次の食事もしっかり楽しんで大丈夫ですよ✨`);
+        }
+        if(remF<-5){
+          lines.push(`脂質が少し多めになっているので、次は鶏むね肉や白身魚、豆腐、ノンオイルドレッシングなどあっさりした和食メニューを選ぶとバランスが綺麗に整います。`);
+        }else if(remP>=25){
+          lines.push(`タンパク質がもう少しほしいところ！サラダチキンや納豆＋卵、ホエイプロテインなどを1品プラスすると、余分な脂質を抑えながら効率よく補えますよ。`);
+        }else{
+          lines.push(`タンパク質と脂質のバランスがとても優秀です！エネルギー切れを防ぐために、ご飯や果物など良質な糖質も恐れずにしっかり取り入れていきましょう。`);
+        }
+        if(days>=0&&days<=7){
+          lines.push(`本番まであと${days}日なので、生ものや脂っこいものは避けて、胃腸にやさしい消化のよい和食中心でコンディションを整えていきましょう🍚`);
+        }else if(b&&b.weight){
+          const dw=+(b.weight-S.goal.targetWeight).toFixed(1);
+          lines.push(dw>0?`目標体重に向けて、筋肉を落とさない高タンパク設計で着実に進めています。焦らずこの調子で続けていきましょうね💪`:`体重も素晴らしい仕上がりです！今の良質な食習慣をそのままキープしていきましょう✨`);
+        }
+      }
+      return lines.join('\n');
+    };
+
+    const buildTakeruComment=(t,meals,kc,p,tr,days,b)=>{
+      const garKeys=Object.keys(S.garmin).sort().reverse(),lastRun=garKeys.length?S.garmin[garKeys[0]]:null;
+      const lines=[];
+      if(days>0&&days<=7){
+        lines.push(`いよいよ ${S.goal.raceName} まであと${days}日だぜ！目標タイム ${S.goal.raceTime} に向けて、ここからは「疲労を抜いてキレを出す」最終仕上げフェーズだ🔥`);
+      }else if(days===0){
+        lines.push(`ついに ${S.goal.raceName} 当日だな！これまで積み上げてきた自分を信じて、前半は冷静にペースを刻み、後半に力を出し切ろうぜ🔥`);
+      }else if(days>7){
+        lines.push(`${S.goal.raceName}（目標 ${S.goal.raceTime}）まであと${days}日！1日1日の積み重ねが後半30km以降の粘りにつながるぜ💪`);
+      }else{
+        lines.push(`理想の走れるカラダに向けて、今日もいいコンディションを作っていこうぜ💪`);
+      }
+
+      if(tr){
+        lines.push(`今日の ${tr.dist.toFixed(1)}km ラン、ナイスファイト！走ったあとの筋繊維は栄養を欲してるから、タンパク質と糖質をしっかり入れて超回復を狙おうぜ。`);
+      }else if(lastRun){
+        lines.push(`今日は休養日だな！先日の ${lastRun.dist.toFixed(1)}km ランの疲労をしっかり抜くのも立派なトレーニングだ。軽いストレッチや入浴、十分な睡眠で脚をフレッシュに戻しておこう。`);
+      }else{
+        lines.push(`今日は休養・調整のタイミングだな！休む日にこそ筋肉の回復とエネルギー充填が進むから、焦らずカラダを労わって次の一本に備えようぜ。`);
+      }
+
+      if(b&&b.weight){
+        const dw=+(b.weight-S.goal.targetWeight).toFixed(1);
+        lines.push(dw>0?`体重は目標まであと ${dw.toFixed(1)}kg！食事を極端に削るんじゃなくて、タンパク質を切らさず筋肉を守りながら体脂肪だけキレよく削っていこうぜ⚡`:`体重もバッチリ仕上がってるな！本番でエネルギー切れを起こさないよう、しっかり燃える燃料を入れて万全の状態で臨もうぜ⚡`);
+      }else{
+        lines.push(`毎日の食事と睡眠を味方につけて、最後までバテない走れるカラダを仕上げていこうぜ⚡`);
+      }
+      return lines.join('\n');
+    };
+
     // Rendering
     const render=()=>{
       $('date-picker').value=S.date;
@@ -281,6 +349,8 @@
       const bDate=b?b.date.split('-'):null,days=daysUntil(S.goal.raceDate);
       const bodyDates=Object.keys(S.body).sort().reverse(),garDates=Object.keys(S.garmin).sort().reverse().slice(0,10);
       const imgErr="if(!this.dataset.t){this.dataset.t='1';this.src='https://mkadoya.github.io/fitfuel-ai/'+this.dataset.f;}else{this.style.display='none';}";
+      const aoiMsg=buildAoiComment(t,meals,kc,p,f,c,tr,days,b);
+      const takeruMsg=buildTakeruComment(t,meals,kc,p,tr,days,b);
 
       $('app-main').innerHTML=`
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -326,20 +396,33 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="rounded-3xl p-4 border border-sky-200 bg-gradient-to-br from-sky-50 via-white to-teal-50 flex items-start gap-3">
-            <div class="w-16 h-16 rounded-2xl bg-sky-100 border-2 border-sky-200 shrink-0 overflow-hidden"><img src="./aoi.jpg" data-f="aoi.jpg" onerror="${imgErr}" alt="あおい" class="w-full h-full object-cover object-top"/></div>
-            <div class="min-w-0 flex-1">
-              <div class="flex justify-between items-start gap-1"><div><span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-sky-600 text-white">スポーツ管理栄養士</span><h3 class="text-sm font-extrabold mt-0.5">あおい</h3></div><button type="button" onclick="FF.openChat('nutrition')" class="text-[11px] font-bold text-sky-700 bg-white px-2 py-1 rounded-xl border border-sky-200">相談</button></div>
-              <p class="text-[11px] text-slate-700 mt-1.5">${meals.length?`あとタンパク質を ${Math.max(0,Math.round(t.p-p))}g 補えると理想バランスです✨`:`今日の目標は ${t.kcal.toLocaleString()}kcal（P:${t.p}g / F:${t.f}g / C:${t.c}g）です✨`}</p>
+        <div class="grid grid-cols-1 gap-3">
+          <div class="rounded-3xl p-4 sm:p-5 border border-sky-200/90 bg-gradient-to-br from-sky-50/90 via-white to-teal-50/80 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-sky-100 border-2 border-sky-200 shrink-0 overflow-hidden shadow-2xs"><img src="./aoi.jpg" data-f="aoi.jpg" onerror="${imgErr}" alt="あおい" class="w-full h-full object-cover object-top"/></div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-600 text-white">スポーツ管理栄養士</span>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">あおい（栄養アドバイス）</h3>
+                </div>
+              </div>
+              <button type="button" onclick="FF.openChat('nutrition')" class="text-xs font-extrabold text-sky-700 bg-white hover:bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200 shadow-2xs shrink-0">相談する</button>
             </div>
+            <div class="rounded-2xl bg-white/85 border border-sky-100 p-3.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed whitespace-pre-line font-medium">${esc(aoiMsg)}</div>
           </div>
-          <div class="rounded-3xl p-4 border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-orange-50 flex items-start gap-3">
-            <div class="w-16 h-16 rounded-2xl bg-amber-100 border-2 border-amber-200 shrink-0 overflow-hidden"><img src="./takeru.jpg" data-f="takeru.jpg" onerror="${imgErr}" alt="たける" class="w-full h-full object-cover object-top"/></div>
-            <div class="min-w-0 flex-1">
-              <div class="flex justify-between items-start gap-1"><div><span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-orange-600 text-white">筋肉＆ラン推進コーチ</span><h3 class="text-sm font-extrabold mt-0.5">たける</h3></div><button type="button" onclick="FF.openChat('fitness')" class="text-[11px] font-bold text-orange-700 bg-white px-2 py-1 rounded-xl border border-amber-200">相談</button></div>
-              <p class="text-[11px] text-slate-700 mt-1.5">${days>=0?`${esc(S.goal.raceName)}まであと${days}日！残り${Math.max(0,t.kcal-kc).toLocaleString()}kcalを賢く使おうぜ💪`:`目標体重${S.goal.targetWeight}kgへ積み上げようぜ🔥`}</p>
+
+          <div class="rounded-3xl p-4 sm:p-5 border border-amber-200/90 bg-gradient-to-br from-amber-50/90 via-white to-orange-50/80 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 border-2 border-amber-200 shrink-0 overflow-hidden shadow-2xs"><img src="./takeru.jpg" data-f="takeru.jpg" onerror="${imgErr}" alt="たける" class="w-full h-full object-cover object-top"/></div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-600 text-white">筋肉＆ラン推進コーチ</span>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">たける（コーチコメント）</h3>
+                </div>
+              </div>
+              <button type="button" onclick="FF.openChat('fitness')" class="text-xs font-extrabold text-orange-700 bg-white hover:bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200 shadow-2xs shrink-0">相談する</button>
             </div>
+            <div class="rounded-2xl bg-white/85 border border-amber-100 p-3.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed whitespace-pre-line font-medium">${esc(takeruMsg)}</div>
           </div>
         </div>
 
@@ -493,7 +576,7 @@
           <div class="p-4 overflow-y-auto space-y-3">
             ${tab==='staples'?`<div class="space-y-2.5">${staplesCache.map((it,i)=>`<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-2"><div class="min-w-0 flex-1"><div class="flex gap-1.5 mb-1"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${SLMAP[it.slot]||'朝食'}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-teal-700 border border-teal-200">${it.count}回</span></div><div class="text-xs sm:text-sm font-extrabold truncate">${esc(it.name)}</div><div class="text-[11px] font-bold text-slate-500">${it.kcal} kcal (P:${it.p}g / F:${it.f}g / C:${it.c}g)</div></div><button type="button" onclick="FF.askAdd(${i})" class="px-4 py-2 rounded-full bg-teal-600 text-white text-xs font-extrabold shrink-0">追加</button></div>`).join('')}</div>`:`
               <div class="grid grid-cols-4 gap-1.5">${sBtns}</div>
-              <div class="flex gap-1.5 overflow-x-auto no-scrollbar">${['りんごを2かけ食べた','白米150gと納豆','サラダチキンとゆで卵'].map(ex=>`<button type="button" onclick="$('txt-meal').value='${ex}'" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-bold">${ex}</button>`).join('')}</div>
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar">${['りんごを2かけ食べた','白米150gと納豆','サラダチキンとゆで卵'].map(ex=>`<button type="button" onclick="document.getElementById('txt-meal').value='${ex}'" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-bold">${ex}</button>`).join('')}</div>
               <textarea id="txt-meal" rows="3" placeholder="食べた食事と量を自由に入力してください" class="w-full p-3 rounded-2xl border-2 border-teal-400 text-xs focus:outline-none"></textarea>
               <button type="button" onclick="FF.calcTextMeal()" class="w-full py-3.5 rounded-2xl bg-slate-950 text-white text-xs sm:text-sm font-extrabold">✨ カロリー・PFCを計算して登録する</button>`}
           </div>
@@ -520,15 +603,30 @@
     };
 
     const openChat=mode=>{
-      chatMode=mode;const isN=mode==='nutrition',t=getTargets(S.date);
+      chatMode=mode;const isN=mode==='nutrition',days=Math.max(0,daysUntil(S.goal.raceDate));
+      const intro=isN
+        ?`こんにちは！スポーツ管理栄養士のあおいです✨\n次の食事メニューや補食の選び方、大会前の食事調整など、気になることがあれば何でも気軽に相談してくださいね！`
+        :`お疲れさま！筋肉＆ラン推進コーチのたけるだぜ💪\n${esc(S.goal.raceName)}まであと${days}日！練習のペース配分や疲労抜き、減量と筋肉維持のコツなど、何でも聞いてくれよな🔥`;
       $('modal-root').innerHTML=`<div class="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4"><div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
         <div class="p-4 border-b flex justify-between items-center ${isN?'bg-sky-50':'bg-amber-50'}"><div class="flex items-center gap-3"><img src="./${isN?'aoi':'takeru'}.jpg" class="w-10 h-10 rounded-full object-cover object-top border-2 border-white"/><div><h3 class="text-sm font-extrabold">${isN?'あおい':'たける'}</h3><p class="text-[11px] text-slate-500">${isN?'スポーツ管理栄養士':'筋肉＆ラン推進コーチ'}</p></div></div><button type="button" onclick="FF.closeM()" class="w-8 h-8 rounded-full bg-white font-bold">✕</button></div>
-        <div id="chat-log" class="p-4 overflow-y-auto space-y-2.5 flex-1 bg-slate-50 text-xs"><div class="p-3 rounded-2xl bg-white border">${isN?`こんにちは！あおいです✨ 今日の目標 ${t.kcal.toLocaleString()}kcal に合わせて何でも相談してくださいね！`:`お疲れさま！たけるだぜ💪 ${esc(S.goal.raceName)}に向けて一緒に仕上げようぜ！`}</div></div>
+        <div id="chat-log" class="p-4 overflow-y-auto space-y-2.5 flex-1 bg-slate-50 text-xs leading-relaxed"><div class="p-3 rounded-2xl bg-white border whitespace-pre-line">${intro}</div></div>
         <div class="p-3 border-t bg-white flex gap-2"><input id="chat-in" onkeydown="if(event.key==='Enter')FF.sendChat()" placeholder="相談を入力..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 text-xs"/><button type="button" onclick="FF.sendChat()" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-extrabold">送信</button></div>
       </div></div>`;
     };
 
-    // GitHub deploy (1-tap self-deploy + manual deploy with truncation check)
+    const buildChatReply=(mode,tx)=>{
+      const t=getTargets(S.date),meals=S.meals[S.date]||[],kc=meals.reduce((s,m)=>s+(m.kcal||0),0);
+      const remK=Math.max(0,t.kcal-kc),days=daysUntil(S.goal.raceDate);
+      if(mode==='nutrition'){
+        if(/夜|夕|晩|メニュー|何食べ/.test(tx))return`夕食はあと ${remK.toLocaleString()}kcal ほどを目安に「焼き鮭や鶏むね肉のグリル＋ご飯＋具だくさん味噌汁＋冷奴」のような和定食がぴったりです✨\n消化もよく、睡眠中のリカバリーにも最適ですよ！`;
+        if(/間食|おやつ|補食/.test(tx))return`間食には「ギリシャヨーグルト」「ゆで卵＋バナナ」「ホエイプロテイン」「素焼きアーモンド少量」がおすすめです✨\n脂質を抑えつつタンパク質やエネルギーを補えると理想的ですよ！`;
+        return`ご質問ありがとうございます！今日はあと ${remK.toLocaleString()}kcal ほどの余裕があります。\n${days>=0&&days<=7?`${S.goal.raceName}直前なので、脂っこいものを避けて消化のよい糖質とタンパク質を意識していきましょう✨`:'高タンパク・低脂質をベースに、野菜や海藻でビタミン・ミネラルも添えると体調がぐっと整いますよ✨'}`;
+      }
+      if(/走|ラン|練習|ペース|距離/.test(tx))return`ナイス意識だぜ！${days>=0&&days<=7?`大会まであと${days}日だから、ここからは距離を伸ばすより「短い距離でレースペースのキレを確認する刺激入れ＋十分な休養」が一番効くぜ🔥`:`目標 ${S.goal.raceTime} に向けて、ベースジョグで心肺を育てつつ週1〜2回のポイント練習でスピード持久力を上げていこうぜ🔥`}\n走った後はなるべく早めにタンパク質と糖質を補給して超回復を狙おう！`;
+      return`いい質問だぜ💪 筋肉をしっかり守りながら体脂肪を落としていくのがサブ3.5への最短ルートだ。\n焦らず、睡眠・食事・ランの3本柱を丁寧に積み上げていこうぜ🔥`;
+    };
+
+    // GitHub deploy
     const toB64=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s);};
     const buildPristineSelfHtml=()=>{
       const cl=document.documentElement.cloneNode(true);
@@ -625,7 +723,7 @@
         const ok=await writeSheet('deleteMeal',{date:S.date.replace(/-/g,'/'),slot:SLMAP[t.slot]||'朝食',name:t.name,kcal:t.kcal});
         toast(ok?`「${t.name}」をシートからも削除しました`:`「${t.name}」を削除しました`);
       },
-      sendChat:()=>{const inp=$('chat-in'),tx=(inp?.value||'').trim();if(!tx)return;inp.value='';const l=$('chat-log');l.innerHTML+=`<div class="p-3 rounded-2xl bg-teal-600 text-white ml-8">${esc(tx)}</div>`;setTimeout(()=>{l.innerHTML+=`<div class="p-3 rounded-2xl bg-white border mr-6">${chatMode==='nutrition'?'高タンパク・低脂質を意識してバランスよく摂りましょう✨':'いい意識だぜ！その調子で積み上げよう🔥'}</div>`;l.scrollTop=l.scrollHeight;},200);},
+      sendChat:()=>{const inp=$('chat-in'),tx=(inp?.value||'').trim();if(!tx)return;inp.value='';const l=$('chat-log');l.innerHTML+=`<div class="p-3 rounded-2xl bg-teal-600 text-white ml-8">${esc(tx)}</div>`;setTimeout(()=>{l.innerHTML+=`<div class="p-3 rounded-2xl bg-white border mr-6 whitespace-pre-line">${esc(buildChatReply(chatMode,tx))}</div>`;l.scrollTop=l.scrollHeight;},220);},
       csv:()=>{const rows=[['日付','区分','メニュー','カロリー','P','F','C']];Object.keys(S.meals).sort().forEach(dk=>(S.meals[dk]||[]).forEach(m=>rows.push([dk,SLMAP[m.slot]||m.slot,m.name,m.kcal,m.p,m.f,m.c])));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv;charset=utf-8;'}));a.download=`fitfuel_${S.date}.csv`;a.click();},
       saveGoal:async()=>{
         S.goal.raceName=$('f-rname').value.trim()||S.goal.raceName;S.goal.raceDate=$('f-rdate').value||S.goal.raceDate;S.goal.raceTime=$('f-rtime').value.trim()||S.goal.raceTime;
