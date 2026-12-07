@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <title>FitFuel AI v4.3</title>
+  <title>FitFuel AI v4.4</title>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0d9488" />
@@ -36,7 +36,7 @@
           </div>
           <span class="font-extrabold text-sm sm:text-base tracking-tight">FitFuel <span class="bg-gradient-to-r from-teal-600 to-emerald-500 bg-clip-text text-transparent">AI</span></span>
         </button>
-        <button type="button" id="ver-badge" onclick="FF.diag()" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200" title="診断・アプリ更新">v4.3</button>
+        <button type="button" id="ver-badge" onclick="FF.diag()" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200" title="診断・アプリ更新">v4.4</button>
       </div>
       <div class="flex items-center gap-0.5 bg-slate-100 px-1 py-1 rounded-full border border-slate-200/80">
         <button type="button" onclick="FF.moveDate(-1)" class="p-1 rounded-full hover:bg-white text-slate-600" aria-label="前日">‹</button>
@@ -64,7 +64,7 @@
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <button type="button" id="btn-self-dep" onclick="FF.deploySelf()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold" disabled="">
-        ☁️ 最新画面(v4.3)をGitHubへ反映
+        ☁️ 最新画面(v4.4)をGitHubへ反映
       </button>
       <button type="button" id="btn-gas-test" onclick="FF.testGas()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold">
         🧪 シート書込テスト
@@ -93,7 +93,7 @@
   <div id="modal-root"></div>
   <script id="app-script">
   (() => {
-    const VER = 'v4.3';
+    const VER = 'v4.4';
     const SID = '1HQkSHlGv6MoO7E4oE3slLMJGNKF70QYYEkuyKGLBJyU';
     const KEY = 'fitfuel_v24';
     const SLOTS = [
@@ -155,7 +155,8 @@
       sched: {},
       schedDow: {},
       schedName: '',
-      cfgDebug: ''
+      cfgDebug: '',
+      goalDebug: ''
     });
 
     let S = defState();
@@ -334,7 +335,7 @@
     }
 
     // =========================================================================
-    // GOOGLE SHEETS FETCH (CSV + GVIZ + JSONP FALLBACK)
+    // GOOGLE SHEETS FETCH (GAS DIRECT + CSV + GVIZ + JSONP FALLBACK)
     // =========================================================================
     function parseCsv(txt) {
       const rows = [];
@@ -409,6 +410,18 @@
         });
     }
 
+    async function fetchGasSnapshot() {
+      if (!S.cfg.gasUrl || /\/dev$/.test(S.cfg.gasUrl)) return null;
+      try {
+        const sep = S.cfg.gasUrl.includes('?') ? '&' : '?';
+        const r = await fetch(`${S.cfg.gasUrl}${sep}_ts=${Date.now()}`, { cache: 'no-store' });
+        if (!r.ok) return null;
+        const j = await r.json();
+        if (j && (j.ok === true || j.status === 'ok')) return j;
+      } catch (e) {}
+      return null;
+    }
+
     async function fetchCfgSheet() {
       const csvRows = await fetchSheetCsv('設定', 1);
       if (csvRows.length) {
@@ -421,30 +434,27 @@
         const csv0 = await fetchSheetCsv('設定', 0);
         if (csv0.length) applyCfg(csv0);
       }
-      if (!S.cfg.token && S.cfg.gasUrl && !/\/dev$/.test(S.cfg.gasUrl)) {
-        try {
-          const r = await fetch(`${S.cfg.gasUrl}${S.cfg.gasUrl.includes('?') ? '&' : '?'}_ts=${Date.now()}`);
-          const j = await r.json();
-          if (j && Array.isArray(j.settings) && j.settings.length) applyCfg(j.settings);
-        } catch (e) {}
-      }
       sanitizeCfg();
       return csvRows.length ? csvRows : sr1;
     }
 
-    async function fetchGoalSheet() {
-      const csvRows = await fetchSheetCsv('目標', 1);
-      if (csvRows.length >= 2) return csvRows;
-      const gvizRows = await fetchSheet('目標', 1);
-      if (gvizRows.length) return gvizRows;
-      if (S.cfg.gasUrl && !/\/dev$/.test(S.cfg.gasUrl)) {
-        try {
-          const r = await fetch(`${S.cfg.gasUrl}${S.cfg.gasUrl.includes('?') ? '&' : '?'}_ts=${Date.now()}`);
-          const j = await r.json();
-          if (j && Array.isArray(j.goals) && j.goals.length) return j.goals;
-        } catch (e) {}
+    async function fetchGoalSheet(gasData) {
+      // Priority 1: Direct SpreadsheetApp values via GAS doGet (avoids GVIZ dropping strings in mixed-type columns!)
+      if (gasData && Array.isArray(gasData.goals) && gasData.goals.length) {
+        return { rows: gasData.goals, src: 'GAS' };
       }
-      return [];
+      if (!gasData && S.cfg.gasUrl && !/\/dev$/.test(S.cfg.gasUrl)) {
+        const g = await fetchGasSnapshot();
+        if (g && Array.isArray(g.goals) && g.goals.length) {
+          return { rows: g.goals, src: 'GAS' };
+        }
+      }
+      // Priority 2: Fallback to CSV / GVIZ
+      const csvRows = await fetchSheetCsv('目標', 1);
+      if (csvRows.length >= 2) return { rows: csvRows, src: 'CSV' };
+      const gvizRows = await fetchSheet('目標', 1);
+      if (gvizRows.length) return { rows: gvizRows, src: 'GVIZ' };
+      return { rows: [], src: 'NONE' };
     }
 
     function sheetSig(rows) {
@@ -568,7 +578,7 @@
       return false;
     }
 
-    function applyGoal(rows) {
+    function applyGoal(rows, src = '') {
       if (!rows || !rows.length) return false;
       let hit = false;
       const today = getTodayISO();
@@ -591,6 +601,9 @@
             pendingRace = { name: val, date: dt || '', time: '', desc: c4 || '', done: isDone };
             races.push(pendingRace);
             hit = true;
+          } else if (dt) {
+            S.goal.raceDate = dt;
+            hit = true;
           }
         } else if (/^raceDate$/i.test(c0) || /開催日|大会日/.test(rowTxt)) {
           const rd = parseDateISO(val) || dt;
@@ -606,6 +619,7 @@
               if (!pendingRace.date && dt) pendingRace.date = dt;
             } else {
               S.goal.raceTime = val;
+              if (dt) S.goal.raceDate = dt;
             }
             hit = true;
           }
@@ -644,9 +658,10 @@
           S.goal.raceName = chosen.name;
           if (chosen.date) S.goal.raceDate = chosen.date;
           if (chosen.time) S.goal.raceTime = chosen.time;
-          if (chosen.desc) S.goal.raceDesc = chosen.desc;
+          if (chosen.desc && !/等の大会名|例:/.test(chosen.desc)) S.goal.raceDesc = chosen.desc;
         }
       }
+      S.goalDebug = `${src || '?'}(${rows.length}行:${S.goal.raceName}/${S.goal.raceDate})`;
       return hit;
     }
 
@@ -861,7 +876,6 @@
       const actualKm = Math.round(monthLogs.reduce((a, t) => a + (Number(t.dist) || 0), 0) * 10) / 10;
       const runCount = monthLogs.length;
 
-      // Sum remaining scheduled km for days after (or on if not yet run) selected date within this month
       let remainPlanKm = 0;
       let totalPlanDays = 0;
       for (let d = 1; d <= daysInMonth; d++) {
@@ -890,7 +904,6 @@
       const expectedPct = Math.min(100, Math.round((elapsedDays / daysInMonth) * 100));
       const reqPerWeek = remainingDays > 0 ? Math.round((remainKm / (remainingDays / 7)) * 10) / 10 : 0;
 
-      // Past 4 months history (including selected month)
       const history = [];
       for (let k = 3; k >= 0; k--) {
         const dt = new Date(Date.UTC(y, m - 1 - k, 1));
@@ -1437,7 +1450,6 @@
             </div>
           </div>
 
-          <!-- Hero Numbers -->
           <div class="rounded-2xl bg-gradient-to-br from-orange-50/80 via-white to-amber-50/60 border border-orange-200/80 p-3.5 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
@@ -1455,22 +1467,16 @@
               </div>
             </div>
 
-            <!-- Graphical Progress Bar: Actual + Planned Preview + Expected Pace Line -->
             <div class="space-y-1.5 pt-2">
               <div class="relative h-6 flex items-center">
-                <!-- Base track -->
                 <div class="w-full h-3.5 rounded-full bg-slate-200/80 overflow-hidden relative">
-                  <!-- Projected (Actual + Remaining Plan) -->
                   ${mKm.projectedPct > mKm.actualPct ? `<div class="absolute inset-y-0 left-0 plan-stripe rounded-full transition-all duration-500" style="width:${mKm.projectedPct}%" title="予定込み着地見込 ${mKm.projectedKm}km"></div>` : ''}
-                  <!-- Actual Fill -->
                   <div class="absolute inset-y-0 left-0 bg-gradient-to-r from-orange-500 via-amber-500 to-teal-500 rounded-full transition-all duration-500" style="width:${mKm.actualPct}%"></div>
                 </div>
-                <!-- Expected Pace Vertical Reference Line -->
                 ${mKm.elapsedDays > 0 && mKm.elapsedDays < mKm.daysInMonth ? `
                   <div class="absolute top-0 bottom-0 w-0.5 bg-slate-800/75 pointer-events-none" style="left:${markerLeft}%" title="今日時点の理想ペース ${mKm.expectedKm}km">
                     <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] font-extrabold px-1 rounded bg-slate-800 text-white">目安${Math.round(mKm.expectedKm)}</div>
                   </div>` : ''}
-                <!-- Current Pin -->
                 <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-orange-600 border-2 border-white shadow-md ring-2 ring-orange-200" style="left:${pinLeft}%"></div>
               </div>
 
@@ -1481,20 +1487,17 @@
               </div>
             </div>
 
-            <!-- Legend -->
             <div class="flex items-center gap-3 flex-wrap text-[10px] font-bold text-slate-500 pt-0.5">
               <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2 rounded-sm bg-gradient-to-r from-orange-500 to-amber-500"></span>今月実績</span>
               ${mKm.remainPlanKm > 0 ? `<span class="inline-flex items-center gap-1"><span class="w-2.5 h-2 rounded-sm plan-stripe border border-teal-400/60"></span>残り予定(+${mKm.remainPlanKm}km)</span>` : ''}
               <span class="inline-flex items-center gap-1"><span class="w-0.5 h-2.5 bg-slate-800"></span>今日時点の理想ライン</span>
             </div>
 
-            <!-- Plan Sufficiency / Pace Diagnosis Banner -->
             <div class="rounded-xl border px-3 py-2 text-[11px] font-bold leading-snug ${landingCls}">
               ${landingTxt}
             </div>
           </div>
 
-          <!-- 4-Month Mileage History Mini Chart -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
               <span>直近4ヶ月の走行距離推移</span>
@@ -1689,7 +1692,6 @@
 
       return `
         <div class="space-y-4">
-          <!-- 1. RACE HERO GOAL -->
           <div class="sec-hd"><span>🏁</span><span>大会・トレーニング目標</span></div>
           <div class="rounded-3xl p-5 bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-950 text-white shadow-lg space-y-4">
             <div class="space-y-1.5">
@@ -1718,11 +1720,9 @@
             </div>
           </div>
 
-          <!-- 2. MONTHLY MILEAGE GAP (NEW) -->
           <div class="sec-hd pt-1"><span>🏃</span><span>月間走行距離の目標 &amp; 現在地ギャップ</span></div>
           ${renderMonthlyMileageCard(mKm)}
 
-          <!-- 3. TODAY'S PLAN VS ACTUAL -->
           <div class="sec-hd pt-1"><span>🔥</span><span>今日の予定 vs 実績（${fmtMDW(S.date)}）</span></div>
           <div class="card">
             <div class="flex items-center justify-between gap-2 mb-2">
@@ -1738,7 +1738,6 @@
             ${todayTrainHtml}
           </div>
 
-          <!-- TAKERU COACH CARD -->
           <div class="bg-gradient-to-br from-amber-50/90 via-white to-orange-50/70 rounded-3xl p-4 shadow-2xs border border-amber-200/80 space-y-3">
             <div class="flex items-center gap-3">
               <div class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-amber-200 shrink-0 overflow-hidden flex items-center justify-center text-xl">
@@ -1752,7 +1751,6 @@
             <div class="bg-white/90 rounded-2xl p-3.5 border border-amber-100 text-xs sm:text-[13px] leading-relaxed text-slate-700 font-medium whitespace-pre-line">${esc(takeruMsg)}</div>
           </div>
 
-          <!-- 4. WEEKLY SCHEDULE VS ACTUAL (SWIPEABLE) -->
           <div class="sec-hd pt-1"><span>📅</span><span>1週間の予定 vs 実績</span></div>
           <div class="card space-y-3">
             <div class="flex items-start justify-between gap-2 flex-wrap">
@@ -1790,7 +1788,6 @@
             </div>
           </div>
 
-          <!-- 5. RACE & MONTHLY MILEAGE GOAL SETTINGS -->
           <div class="sec-hd pt-2"><span>⚙️</span><span>大会・月間走行距離目標の設定</span></div>
           <div class="card space-y-3">
             <div>
@@ -2475,7 +2472,7 @@
           sanitizeCfg();
           const gasStat = S.cfg.gasUrl ? `検出済(...${S.cfg.gasUrl.slice(-14)})` : '未検出';
           const tkStat = S.cfg.token ? `検出済(${S.cfg.token.slice(0, 4)}...${S.cfg.token.slice(-4)})` : '未検出';
-          t.textContent = `[${VER}] ${lastSyncInfo} | 送信先=${S.cfg.owner}/${S.cfg.repo}/${S.cfg.path} | 予定タブ=${S.schedName || '未検出'} | gasUrl=${gasStat} | ghToken=${tkStat} | 設定読取=${S.cfgDebug || '未実行'}`;
+          t.textContent = `[${VER}] ${lastSyncInfo} | 目標読取=${S.goalDebug || '未実行'} | 予定タブ=${S.schedName || '未検出'} | gasUrl=${gasStat} | ghToken=${tkStat}`;
           b.style.display = 'block';
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
@@ -2495,7 +2492,7 @@
 
         const gasStat = S.cfg.gasUrl ? `検出済(...${S.cfg.gasUrl.slice(-14)})` : '未検出';
         const tkStat = S.cfg.token ? '検出済' : '未検出';
-        if (dt) dt.textContent = `[${VER}] ${lastSyncInfo} | 予定タブ=${S.schedName || '未検出'} | gasUrl=${gasStat} | ghToken=${tkStat} | 設定読取=${S.cfgDebug || '未実行'}`;
+        if (dt) dt.textContent = `[${VER}] ${lastSyncInfo} | 目標読取=${S.goalDebug || '未実行'} | 予定タブ=${S.schedName || '未検出'} | gasUrl=${gasStat} | ghToken=${tkStat}`;
 
         if (!S.cfg.gasUrl) {
           st.className = 'text-[11px] font-bold px-2 py-1 rounded-lg bg-rose-50 text-rose-700';
@@ -2590,24 +2587,31 @@
         if (sp) sp.classList.add('animate-spin');
 
         try {
-          const core = await Promise.all([
+          // 1. Load settings first so gasUrl is available before reading mixed-type sheets like 目標
+          const cfgRows = await fetchCfgSheet();
+          const [dailyRows, bodyRows, trainRows, mealRows, gasData] = await Promise.all([
             fetchSheet('日別目標'),
             fetchSheet('体重・体調ログ'),
             fetchSheet('トレーニング記録'),
             fetchSheet('食事ログ'),
-            fetchGoalSheet(),
-            fetchCfgSheet()
+            fetchGasSnapshot()
           ]);
 
-          let cnt = 0;
-          if (applyDaily(core[0])) cnt++;
-          if (applyBody(core[1])) cnt++;
-          if (applyTrain(core[2])) cnt++;
-          if (applyMeals(core[3])) cnt++;
-          if (applyGoal(core[4])) cnt++;
-          if (core[5] && core[5].length) cnt++;
+          if (gasData && Array.isArray(gasData.settings) && gasData.settings.length) {
+            applyCfg(gasData.settings);
+          }
 
-          const rejectSigs = new Set(core.slice(0, 5).map(sheetSig).filter(Boolean));
+          const goalRes = await fetchGoalSheet(gasData);
+
+          let cnt = 0;
+          if (applyDaily(dailyRows)) cnt++;
+          if (applyBody(bodyRows)) cnt++;
+          if (applyTrain(trainRows)) cnt++;
+          if (applyMeals(mealRows)) cnt++;
+          if (applyGoal(goalRes.rows, goalRes.src)) cnt++;
+          if ((cfgRows && cfgRows.length) || (gasData && gasData.settings)) cnt++;
+
+          const rejectSigs = new Set([dailyRows, bodyRows, trainRows, mealRows].map(sheetSig).filter(Boolean));
           const cands = [S.cfg.schedSheet, '今月のトレーニング予定', 'トレーニング予定', '週間メニュー', '今月の予定'].filter(Boolean);
           let schedFound = false;
           for (const name of [...new Set(cands)]) {
