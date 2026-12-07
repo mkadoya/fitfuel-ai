@@ -2,7 +2,7 @@
 <html lang="ja"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <title>FitFuel AI v2.7</title>
+  <title>FitFuel AI v3.4</title>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0d9488">
@@ -10,24 +10,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&amp;family=Noto+Sans+JP:wght@500;700;800&amp;display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style id="app-style">
-    body{font-family:'Inter','Noto Sans JP',sans-serif;background:#f8fafc;color:#0f172a;-webkit-tap-highlight-color:transparent}
+    body{font-family:'Inter','Noto Sans JP',sans-serif;background:#f8fafc;color:#0f172a;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
     .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
     .card{background:#fff;border-radius:1.5rem;padding:1.15rem;border:1px solid rgba(226,232,240,.85);box-shadow:0 2px 10px rgba(15,23,42,.03)}
     .ring-circle{transition:stroke-dashoffset .6s cubic-bezier(.22,1,.36,1),stroke .3s;transform:rotate(-90deg);transform-origin:50% 50%}
     .inp{width:100%;padding:.55rem .8rem;border-radius:.75rem;background:#f8fafc;border:1px solid #e2e8f0;font-size:.875rem;font-weight:700}
+    .sec-hd{display:flex;align-items:center;gap:.45rem;font-size:.72rem;font-weight:800;letter-spacing:.04em;color:#64748b;padding:0 .25rem}
+    .swipe-viewport{width:100%;overflow:hidden;position:relative}
+    .tab-track{display:flex;align-items:flex-start;width:200%;will-change:transform}
+    .tab-pane{width:50%;flex-shrink:0;box-sizing:border-box}
+    .tab-pane-inactive{max-height:100vh;overflow:hidden}
+    .week-track{display:flex;align-items:flex-start;width:300%;will-change:transform}
+    .week-slide{width:33.333333%;flex-shrink:0;box-sizing:border-box;padding:0 2px}
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24 md:pb-10">
+  <!-- TOP HEADER -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-lg border-b border-slate-200/80">
     <div class="max-w-3xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-1.5">
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="FF.tab('dashboard')" class="flex items-center gap-1.5 rounded-xl p-1 -ml-1 hover:bg-slate-100">
+        <button type="button" onclick="FF.tab('nutrition')" class="flex items-center gap-1.5 rounded-xl p-1 -ml-1 hover:bg-slate-100">
           <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-teal-600 via-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-teal-500/25">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
           </div>
           <span class="font-extrabold text-sm sm:text-base tracking-tight">FitFuel <span class="bg-gradient-to-r from-teal-600 to-emerald-500 bg-clip-text text-transparent">AI</span></span>
         </button>
-        <button type="button" id="ver-badge" onclick="FF.diag()" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200">v2.7</button>
+        <button type="button" id="ver-badge" onclick="FF.diag()" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200" title="診断・アプリ更新">v3.4</button>
       </div>
       <div class="flex items-center gap-0.5 bg-slate-100 px-1 py-1 rounded-full border border-slate-200/80">
         <button type="button" onclick="FF.moveDate(-1)" class="p-1 rounded-full hover:bg-white text-slate-600" aria-label="前日">‹</button>
@@ -41,22 +49,33 @@
           <span class="hidden sm:inline" id="sync-lbl">同期済</span>
         </button>
         <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-          <button type="button" onclick="FF.tab('dashboard')" data-nav="dashboard" class="nav-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600">ホーム</button>
+          <button type="button" onclick="FF.tab('nutrition')" data-nav="nutrition" class="nav-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600">食事</button>
           <button type="button" onclick="FF.openMeal()" class="px-3 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white">＋ 食事記録</button>
-          <button type="button" onclick="FF.tab('settings')" data-nav="settings" class="nav-btn px-3 py-1 rounded-lg text-xs font-bold bg-white text-teal-700 shadow-2xs">目標</button>
+          <button type="button" onclick="FF.tab('training')" data-nav="training" class="nav-btn px-3 py-1 rounded-lg text-xs font-bold bg-white text-teal-700 shadow-2xs">トレーニング</button>
         </nav>
       </div>
     </div>
   </header>
 
-  <div id="diag-banner" style="display:none" class="max-w-3xl w-full mx-auto px-3 py-2 text-[11px] font-mono bg-teal-50 text-teal-900 border-b border-teal-200 break-all">
-    <div class="flex justify-between gap-2"><span id="diag-text"></span><button type="button" onclick="this.closest('#diag-banner').style.display='none'" class="font-bold">✕</button></div>
+  <!-- DISCREET SYSTEM / GITHUB UPDATE PANEL -->
+  <div id="diag-banner" style="display: none;" class="max-w-3xl w-full mx-auto px-3 py-2.5 text-[11px] bg-slate-50 text-slate-800 border-b border-slate-200 space-y-2">
+    <div class="flex justify-between items-start gap-2 font-mono break-all">
+      <span id="diag-text">v3.4 | 日付=2026-12-07 | 同期=7/7タブ | 目標=5行→湘南国際マラソン(2026-12-06/3:19:59) | 予定=トレーニング予定(25件) | Err=なし</span>
+      <button type="button" onclick="this.closest('#diag-banner').style.display='none'" class="font-bold px-1.5 text-slate-500">✕</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" id="btn-self-dep" onclick="FF.deploySelf()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold">
+        ☁️ 最新画面(v3.4)をGitHubへ反映
+      </button>
+      <span id="dep-st" class="hidden text-[11px] font-bold px-2 py-1 rounded-lg"></span>
+    </div>
   </div>
 
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200 h-16 px-6 flex items-center justify-between shadow-[0_-4px_20px_-6px_rgba(15,23,42,.08)]">
-    <button type="button" onclick="FF.tab('dashboard')" data-mnav="dashboard" class="mnav-btn flex flex-col items-center justify-center gap-0.5 font-bold text-[11px] w-16 text-slate-500">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>
-      <span>ホーム</span>
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200 h-16 px-4 flex items-center justify-around shadow-[0_-4px_20px_-6px_rgba(15,23,42,.08)]">
+    <button type="button" onclick="FF.tab('nutrition')" data-mnav="nutrition" class="mnav-btn flex flex-col items-center justify-center gap-0.5 font-bold text-[11px] w-24 text-slate-500">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>
+      <span>食事</span>
     </button>
     <div class="flex flex-col items-center -mt-7">
       <button type="button" onclick="FF.openMeal()" class="w-14 h-14 rounded-full bg-gradient-to-tr from-teal-600 via-emerald-500 to-cyan-400 text-white flex items-center justify-center shadow-lg shadow-teal-500/35 ring-4 ring-white active:scale-95 transition" aria-label="食事を記録する">
@@ -64,24 +83,27 @@
       </button>
       <span class="text-[10px] font-extrabold bg-gradient-to-r from-teal-700 to-emerald-600 bg-clip-text text-transparent mt-1">食事記録</span>
     </div>
-    <button type="button" onclick="FF.tab('settings')" data-mnav="settings" class="mnav-btn flex flex-col items-center justify-center gap-0.5 font-bold text-[11px] w-16 text-teal-600">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
-      <span>目標</span>
+    <button type="button" onclick="FF.tab('training')" data-mnav="training" class="mnav-btn flex flex-col items-center justify-center gap-0.5 font-bold text-[11px] w-24 text-teal-600">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+      <span>トレーニング</span>
     </button>
   </nav>
 
-  <div id="toast-banner" class="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs sm:text-sm font-bold hidden">
-    <span id="toast-icon" class="text-teal-400">✔</span><span id="toast-msg">スプレッドシート同期完了（5タブ）</span>
+  <!-- TOAST -->
+  <div id="toast-banner" class="hidden fixed top-16 right-3 left-3 sm:left-auto sm:w-96 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs sm:text-sm font-bold">
+    <span id="toast-icon" class="text-teal-400">✔</span><span id="toast-msg"></span>
   </div>
 
-  <main id="app-main" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 pt-3.5 space-y-4 overflow-x-hidden"></main>
+  <!-- MAIN CONTENT -->
+  <main id="app-main" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 pt-3.5 overflow-x-hidden"></main>
   <div id="modal-root"></div>
 
   <script id="app-script">
   (()=>{
-    const VER='v2.7',SID='1HQkSHlGv6MoO7E4oE3slLMJGNKF70QYYEkuyKGLBJyU',KEY='fitfuel_v24';
+    const VER='v3.4',SID='1HQkSHlGv6MoO7E4oE3slLMJGNKF70QYYEkuyKGLBJyU',KEY='fitfuel_v24';
     const SLOTS=[{k:'breakfast',l:'朝食',e:'🌅',bg:'bg-amber-50'},{k:'lunch',l:'昼食',e:'☀️',bg:'bg-orange-50'},{k:'dinner',l:'夕食',e:'🌙',bg:'bg-indigo-50'},{k:'snack',l:'間食',e:'☕',bg:'bg-emerald-50'}];
     const SLMAP={breakfast:'朝食',lunch:'昼食',dinner:'夕食',snack:'間食'};
+    const WDAYS=['日','月','火','水','木','金','土'];
     const DEF_STAPLES=[
       {slot:'breakfast',count:3,name:'定番和朝食セット',kcal:482,p:23.6,f:19.6,c:55},
       {slot:'snack',count:2,name:'素焼きアーモンド(約11粒・13g)',kcal:79,p:2.6,f:7.1,c:2.7},
@@ -91,24 +113,62 @@
     const $=id=>document.getElementById(id);
     const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const todayISO=()=>{const d=new Date(Date.now()+9*36e5);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');};
-    const normDate=r=>{if(!r)return'';const s=String(r).trim(),g=s.match(/Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})/);if(g)return g[1]+'-'+String(+g[2]+1).padStart(2,'0')+'-'+String(+g[3]).padStart(2,'0');const m=s.match(/(\d{4})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):'';};
+    const normDate=(r,defYear,defMonth)=>{
+      if(!r)return'';
+      const s=String(r).trim(),g=s.match(/Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})/);
+      if(g)return g[1]+'-'+String(+g[2]+1).padStart(2,'0')+'-'+String(+g[3]).padStart(2,'0');
+      const m=s.match(/(\d{4})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/);
+      if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+      if(defYear){
+        const m2=s.match(/(?:^|[^\d])(\d{1,2})[\/\-\.月](\d{1,2})(?:日)?(?:[^\d]|$)/);
+        if(m2&&+m2[1]>=1&&+m2[1]<=12&&+m2[2]>=1&&+m2[2]<=31){
+          let y=+defYear;if(defMonth&&defMonth>=11&&+m2[1]<=2)y++;
+          return y+'-'+m2[1].padStart(2,'0')+'-'+m2[2].padStart(2,'0');
+        }
+        if(defMonth){
+          const m3=s.match(/^(\d{1,2})日(?:\s*[\(（][月火水木金土日][\)）])?$/);
+          if(m3&&+m3[1]>=1&&+m3[1]<=31)return defYear+'-'+String(defMonth).padStart(2,'0')+'-'+m3[1].padStart(2,'0');
+        }
+      }
+      return'';
+    };
     const num=(v,fb=0)=>{if(v==null||v==='')return fb;if(typeof v==='number')return Number.isFinite(v)?v:fb;const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));return Number.isFinite(n)?n:fb;};
     const cTxt=c=>c==null?'':(typeof c==='object'?(c.f||String(c.v??'')):String(c));
     const cRaw=c=>c==null?'':(typeof c==='object'?(c.v!==undefined?c.v:c.f):c);
-    const normTime=c=>{if(!c)return'';const s=cTxt(c).trim(),g=String(cRaw(c)).match(/Date\(1899,\s*11,\s*30,\s*(\d+),\s*(\d+),\s*(\d+)/);if(g)return +g[1]+':'+g[2].padStart(2,'0')+':'+g[3].padStart(2,'0');const m=s.match(/(\d{1,2}:\d{2}(?::\d{2})?)/);return m?m[1]:s;};
+    const sheetSig=rows=>(rows||[]).slice(0,4).map(r=>(r||[]).map(cTxt).join('|')).join('\n');
+    const normTime=c=>{
+      if(!c)return'';
+      const s=cTxt(c).trim(),g=String(cRaw(c)).match(/Date\(1899,\s*11,\s*30,\s*(\d+),\s*(\d+),\s*(\d+)/);
+      if(g)return +g[1]+':'+g[2].padStart(2,'0')+':'+g[3].padStart(2,'0');
+      const m=s.match(/(\d{1,2}:\d{2}(?::\d{2})?)/);
+      if(m)return m[1];
+      const jp=s.match(/(\d)時間(\d{1,2})分(?:(\d{1,2})秒)?/);
+      if(jp)return`${jp[1]}:${jp[2].padStart(2,'0')}:${(jp[3]||'00').padStart(2,'0')}`;
+      return s;
+    };
     const durJP=s=>{if(!s||s<=0)return'0分0秒';const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60;return h?`${h}時間${m}分${sc}秒`:`${m}分${sc}秒`;};
     const paceStr=s=>s>0?`${Math.floor(s/60)}'${String(s%60).padStart(2,'0')}"/km`:"--'--\"/km";
     const normGhId=v=>String(v||'').trim().replace(/^\/+|\/+$/g,'').replace(/[^A-Za-z0-9._\-\/]/g,'');
     const mealSig=(dk,sl,n,k)=>`${dk}|${sl}|${String(n).trim()}|${Math.round(+k||0)}`;
     const daysUntil=ds=>{if(!ds)return-1;const a=todayISO().split('-').map(Number),b=ds.split('-').map(Number);return Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/864e5);};
+    const dayOfWeek=dk=>{const[y,m,d]=dk.split('-').map(Number);return WDAYS[new Date(Date.UTC(y,m-1,d)).getUTCDay()];};
+    const addDays=(dk,n)=>{const[y,m,d]=dk.split('-').map(Number),dt=new Date(Date.UTC(y,m-1,d+n));return dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0');};
 
-    let S={date:todayISO(),tab:'dashboard',mSlot:'',meals:{},delSigs:[],daily:{},body:{},garmin:{},
+    let S={date:todayISO(),tab:'nutrition',mSlot:'',weekOffset:0,meals:{},delSigs:[],daily:{},body:{},garmin:{},planByDate:{},planByDay:{},planMeta:{sheet:'',count:0},
       goal:{raceName:'湘南国際マラソン',raceDate:'2026-12-06',raceTime:'3:29:00',raceDesc:'',targetWeight:66,targetFat:14.5,deadline:'2026-12-31',bmr:1609,neat:483,avgG:210,cut:350},
-      cfg:{owner:'mkadoya',repo:'fitfuel-ai',path:'index.html',token:'',gasUrl:''},syncInfo:'未同期'};
-    let charts={},errs=[],pendingAdd=null,pendingDel=null,staplesCache=[],syncing=false;
+      cfg:{owner:'mkadoya',repo:'fitfuel-ai',path:'index.html',token:'',gasUrl:'',planSheet:''},syncInfo:'未同期',goalDiag:''};
+    let charts={},errs=[],pendingAdd=null,pendingDel=null,staplesCache=[],syncing=false,tabAnimLock=false,weekAnimLock=false;
 
     window.addEventListener('error',e=>errs.push(e.message));
-    const load=()=>{try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p){S={...S,...p,date:todayISO(),delSigs:Array.isArray(p.delSigs)?p.delSigs:[],goal:{...S.goal,...(p.goal||{})},cfg:{...S.cfg,...(p.cfg||{})}};}}catch(e){}};
+    const load=()=>{
+      try{
+        const p=JSON.parse(localStorage.getItem(KEY)||'null');
+        if(p){
+          const tb=(p.tab==='training'||p.tab==='nutrition')?p.tab:'nutrition';
+          S={...S,...p,tab:tb,date:todayISO(),weekOffset:0,delSigs:Array.isArray(p.delSigs)?p.delSigs:[],planByDate:p.planByDate||{},planByDay:p.planByDay||{},planMeta:p.planMeta||{sheet:'',count:0},goal:{...S.goal,...(p.goal||{})},cfg:{...S.cfg,...(p.cfg||{})}};
+        }
+      }catch(e){}
+    };
     const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
     const toast=(m,err)=>{const b=$('toast-banner');if(!b)return;$('toast-icon').textContent=err?'⚠️':'✔';$('toast-icon').className=err?'text-rose-400':'text-teal-400';$('toast-msg').textContent=m;b.classList.remove('hidden');clearTimeout(window.__tt);window.__tt=setTimeout(()=>b.classList.add('hidden'),3500);};
     const cleanNoise=()=>{try{const f3=String.fromCharCode(96,96,96),q3=String.fromCharCode(39,39,39);[document.documentElement,document.body].forEach(r=>r&&Array.from(r.childNodes).forEach(n=>{if(n.nodeType===3&&(n.nodeValue.includes(f3)||n.nodeValue.includes(q3)||/^html$/i.test(n.nodeValue.trim())))n.remove();}));}catch(e){}};
@@ -144,8 +204,6 @@
         if(!dk||kc<800||kc>8000)continue;
         const memo=cTxt(r[m]).trim();
         S.daily[dk]={kcal:kc,p:Math.round(num(cRaw(r[p]))),f:Math.round(num(cRaw(r[f]))),c:Math.round(num(cRaw(r[c]))),memo};
-        const rm=memo.match(/([^\s、。（(]+(?:マラソン|ハーフ|レース|トライアスロン|駅伝))/);
-        if(rm&&(!S.goal.raceName||/目標大会/.test(S.goal.raceName)))S.goal.raceName=rm[1];
         cnt++;
       }
       return cnt>0;
@@ -198,6 +256,95 @@
       return ks.length>0;
     };
 
+    const applyPlan=(rows,sheetName,rejectSigs)=>{
+      if(!rows||!rows.length)return 0;
+      const sig=sheetSig(rows);
+      if(rejectSigs&&rejectSigs.has(sig))return 0;
+      const topTxt=rows.slice(0,3).map(r=>r.map(cTxt).join(' ')).join(' ');
+      if(/心拍|アクティビティ/.test(topTxt)||(/距離/.test(topTxt)&&/タイム/.test(topTxt)&&/カロリー/.test(topTxt)&&!/予定|メニュー|計画/.test(topTxt)))return 0;
+      if(/目標カロリー|タンパク質|体脂肪|朝食|昼食/.test(topTxt)&&!/トレーニング|メニュー|予定|種別|ジョグ|休養/.test(topTxt))return 0;
+
+      let dateI=-1,dayI=-1,catI=-1,menuI=-1,volI=-1,memoI=-1,st=0;
+      for(let rIdx=0;rIdx<Math.min(3,rows.length);rIdx++){
+        const h=rows[rIdx].map(x=>cTxt(x).trim());
+        const hits=h.filter(x=>/^(?:日付|月日|曜日|種別|カテゴリ|種目|区分|メニュー|内容|トレーニング|予定|練習|目安|距離|時間|ペース|強度|メモ|備考|ポイント|目的|狙い)$/.test(x)||/日付|曜日|メニュー|予定|種別|目安|ポイント|目的|内容/.test(x));
+        if(hits.length>=2){
+          st=rIdx+1;
+          h.forEach((x,i)=>{
+            if(/日付|月日/.test(x)&&dateI<0)dateI=i;
+            else if(/曜日/.test(x)&&dayI<0)dayI=i;
+            else if(/種別|カテゴリ|種目|タイプ|区分|強度|フェーズ/.test(x)&&catI<0)catI=i;
+            else if(/メニュー|内容|トレーニング|予定|練習|プラン/.test(x)&&menuI<0)menuI=i;
+            else if(/目安|距離|時間|量|ボリューム/.test(x)&&volI<0)volI=i;
+            else if(/ペース|メモ|備考|ポイント|目的|狙い|詳細|コメント/.test(x)&&memoI<0)memoI=i;
+          });
+          break;
+        }
+      }
+      const td=todayISO(),defY=td.slice(0,4),defM=+td.slice(5,7);
+      const byDate={},byDay={};
+      let cnt=0;
+      const putDate=(dk,item)=>{
+        if(byDate[dk]){
+          byDate[dk].menu+=' ＋ '+item.menu;
+          if(item.vol)byDate[dk].vol=(byDate[dk].vol?byDate[dk].vol+' / ':'')+item.vol;
+          if(item.memo)byDate[dk].memo=(byDate[dk].memo?byDate[dk].memo+' / ':'')+item.memo;
+        }else byDate[dk]={...item};
+        cnt++;
+      };
+
+      for(let i=st;i<rows.length;i++){
+        const r=rows[i];if(!r||!r.length)continue;
+        const texts=r.map(x=>cTxt(x).trim());
+        if(texts.every(t=>!t))continue;
+
+        let dk='',dkRange=null,dateColUsed=-1;
+        const tryCols=dateI>=0?[dateI,0,1]:[0,1];
+        for(const ci of tryCols){
+          if(ci<0||ci>=r.length)continue;
+          const t=texts[ci];
+          const rg=t.match(/(\d{1,2}[\/\-\.月]\d{1,2})[^\d〜~-]+?[〜~\-]\s*(\d{1,2}[\/\-\.月]\d{1,2})/)||t.match(/(\d{1,2}[\/\-\.月]\d{1,2})\s*[〜~\-]\s*(\d{1,2}[\/\-\.月]\d{1,2})/);
+          if(rg){
+            const d1=normDate(rg[1],defY,defM),d2=normDate(rg[2],defY,defM);
+            if(d1&&d2&&d2>=d1){dkRange=[d1,d2];dateColUsed=ci;break;}
+          }
+          const tryD=normDate(cTxt(r[ci])||cRaw(r[ci]),defY,defM);
+          if(tryD){dk=tryD;dateColUsed=ci;break;}
+        }
+        let wd='';
+        const wdSrc=dayI>=0?texts[dayI]:(dateColUsed>=0?texts[dateColUsed]:texts[0]);
+        const wm=(wdSrc||'').match(/([月火水木金土日])/);
+        if(wm)wd=wm[1];
+
+        const used=new Set([dateI,dayI,catI,menuI,volI,memoI,dateColUsed].filter(x=>x>=0));
+        let cat=catI>=0?(texts[catI]||''):'';
+        let menu=menuI>=0?(texts[menuI]||''):'';
+        let vol=volI>=0?(texts[volI]||''):'';
+        let memo=memoI>=0?(texts[memoI]||''):'';
+
+        const rest=[];
+        texts.forEach((t,idx)=>{
+          if(!t||used.has(idx))return;
+          if(idx<=1&&/^[月火水木金土日]曜?日?$/.test(t))return;
+          rest.push(t);
+        });
+        if(!menu&&rest.length)menu=rest.shift();
+        if(!vol&&rest.length)vol=rest.shift();
+        if(!memo&&rest.length)memo=rest.join(' / ');
+        if(!menu&&cat){menu=cat;cat='';}
+        if(!menu&&!cat&&!vol&&!memo)continue;
+
+        const item={cat,menu:menu||cat||'トレーニング',vol,memo};
+        if(dkRange){
+          let cur=dkRange[0],guard=0;
+          while(cur<=dkRange[1]&&guard<14){putDate(cur,item);cur=addDays(cur,1);guard++;}
+        }else if(dk)putDate(dk,item);
+        else if(wd){byDay[wd]=item;cnt++;}
+      }
+      if(cnt>0){S.planByDate=byDate;S.planByDay=byDay;S.planMeta={sheet:sheetName,count:cnt};return cnt;}
+      return 0;
+    };
+
     const applyMeals=rows=>{
       if(!rows.length)return false;
       let d=0,sl=1,n=2,k=3,p=4,f=5,c=6,st=0,h=rows[0].map(x=>cTxt(x).trim());
@@ -217,19 +364,146 @@
     };
 
     const applyGoal=rows=>{
-      if(!rows.length)return false;let upd=0;
-      const kv=(k,cell)=>{const v=cTxt(cell).trim();if(!k||!v)return;
-        if(/大会|レース|イベント/.test(k)&&!/開催|日|タイム/.test(k)&&!/^目標大会名?$/.test(v)){S.goal.raceName=v;upd=1;}
-        else if(/開催日|大会日|日付/.test(k)){const d=normDate(v);if(d){S.goal.raceDate=d;upd=1;}}
-        else if(/目標タイム|タイム/.test(k)){const t=normTime(cell);if(t){S.goal.raceTime=t;upd=1;}}
-        else if(/目標体重/.test(k)){const w=num(v);if(w>=35&&w<=150){S.goal.targetWeight=w;upd=1;}}
-        else if(/目標体脂肪/.test(k)){const f=num(v);if(f>=3&&f<=50){S.goal.targetFat=f;upd=1;}}
-        else if(/達成期限|体重期限|期限/.test(k)){const d=normDate(v);if(d){S.goal.deadline=d;upd=1;}}
-        else if(/方針|メモ|コメント/.test(k)){S.goal.raceDesc=v;upd=1;}
+      if(!rows||!rows.length)return false;
+      const td=todayISO();
+      let upd=0;
+      const raceCands=[];
+      const kvRace={name:'',date:'',time:'',desc:''};
+      const isHeaderWord=v=>/^(?:目標大会名?|大会名|レース名?|種目|項目|目標|内容|値|現在|ステータス|状態|メモ|備考)$/.test(v);
+
+      const kv=(k,cell,extraRow)=>{
+        const v=cTxt(cell).trim();if(!k||!v||isHeaderWord(v))return;
+        if(/(?:大会|レース|イベント|次戦|出場|ターゲット)/.test(k)&&!/開催|日|タイム|時間|期限/.test(k)){
+          kvRace.name=v;upd=1;
+        }else if(/(?:開催日|大会日|レース日|本番日)/.test(k)||(/日付/.test(k)&&!/体重/.test(k))){
+          const d=normDate(v)||normDate(cRaw(cell));if(d){kvRace.date=d;upd=1;}
+        }else if(/(?:目標タイム|タイム|記録目標)/.test(k)){
+          const t=normTime(cell);if(t){kvRace.time=t;upd=1;}
+        }else if(/目標体重|体重目標/.test(k)||(k==='体重'&&/kg/i.test(v))){
+          const w=num(v);if(w>=35&&w<=150){S.goal.targetWeight=w;upd=1;}
+        }else if(/目標体脂肪|体脂肪目標/.test(k)||(k==='体脂肪率'&&/%/.test(v))){
+          const f=num(v);if(f>=3&&f<=50){S.goal.targetFat=f;upd=1;}
+        }else if(/(?:達成期限|体重期限|減量期限|期限)/.test(k)){
+          const d=normDate(v)||normDate(cRaw(cell));if(d){S.goal.deadline=d;upd=1;}
+        }else if(/方針|メモ|コメント|戦略|備考|狙い/.test(k)){
+          kvRace.desc=v;upd=1;
+        }
+        if(extraRow&&/目標体重/.test(k)){
+          extraRow.forEach((ec,ei)=>{if(ei>=2){const d=normDate(cTxt(ec))||normDate(cRaw(ec));if(d){S.goal.deadline=d;upd=1;}}});
+        }
       };
-      const h=rows[0].map(x=>cTxt(x).trim());
-      if(rows.length>=2&&h.filter(x=>/大会|レース|開催日|目標タイム|目標体重|期限/.test(x)).length>=2)h.forEach((x,i)=>kv(x,rows[rows.length-1][i]));
-      rows.forEach(r=>{if(r.length>=2)kv(cTxt(r[0]).trim(),r[1]);});
+
+      let hdrRow=-1,colMap={};
+      for(let r=0;r<Math.min(3,rows.length);r++){
+        const h=rows[r].map(x=>cTxt(x).trim());
+        const m={};
+        h.forEach((x,i)=>{
+          if(/(?:大会|レース|イベント)/.test(x)&&!/日|タイム/.test(x)&&m.name===undefined)m.name=i;
+          else if(/(?:開催日|大会日|レース日|日付)/.test(x)&&m.date===undefined)m.date=i;
+          else if(/(?:目標タイム|タイム)/.test(x)&&m.time===undefined)m.time=i;
+          else if(/(?:目標体重)/.test(x)&&m.tw===undefined)m.tw=i;
+          else if(/(?:目標体脂肪)/.test(x)&&m.tf===undefined)m.tf=i;
+          else if(/(?:期限)/.test(x)&&m.dl===undefined)m.dl=i;
+          else if(/(?:ステータス|状態|結果|進捗)/.test(x)&&m.st===undefined)m.st=i;
+          else if(/(?:方針|メモ|コメント|備考|戦略)/.test(x)&&m.desc===undefined)m.desc=i;
+        });
+        if(Object.keys(m).length>=2){hdrRow=r;colMap=m;break;}
+      }
+
+      if(hdrRow>=0){
+        for(let i=hdrRow+1;i<rows.length;i++){
+          const r=rows[i];if(!r||!r.length)continue;
+          const nm=colMap.name!==undefined?cTxt(r[colMap.name]).trim():'';
+          const dt=colMap.date!==undefined?(normDate(cTxt(r[colMap.date]))||normDate(cRaw(r[colMap.date]))):'';
+          const tm=colMap.time!==undefined?normTime(r[colMap.time]):'';
+          const ds=colMap.desc!==undefined?cTxt(r[colMap.desc]).trim():'';
+          const stTxt=colMap.st!==undefined?cTxt(r[colMap.st]).trim():'';
+          const rowJoined=r.map(cTxt).join(' ');
+          if(colMap.tw!==undefined){const w=num(cRaw(r[colMap.tw]));if(w>=35&&w<=150){S.goal.targetWeight=w;upd=1;}}
+          if(colMap.tf!==undefined){const f=num(cRaw(r[colMap.tf]));if(f>=3&&f<=50){S.goal.targetFat=f;upd=1;}}
+          if(colMap.dl!==undefined){const dl=normDate(cTxt(r[colMap.dl]))||normDate(cRaw(r[colMap.dl]));if(dl){S.goal.deadline=dl;upd=1;}}
+          if(nm&&!isHeaderWord(nm)){
+            raceCands.push({name:nm,date:dt,time:tm,desc:ds,done:/完了|終了|完走|済|過去/.test(stTxt+' '+rowJoined),idx:i});
+            upd=1;
+          }
+        }
+      }
+
+      rows.forEach((r,idx)=>{
+        if(!r||!r.length)return;
+        const ts=r.map(x=>cTxt(x).trim());
+        if(r.length>=2)kv(ts[0],r[1],r);
+        if(r.length>=3&&!/(?:大会|レース|開催日|タイム|目標体重|目標体脂肪|期限)/.test(ts[0]))kv(ts[1],r[2],r);
+        if(r.length>=4&&/(?:大会|レース|開催日|タイム|目標体重|目標体脂肪|期限)/.test(ts[2]))kv(ts[2],r[3],r);
+
+        const raceCellIdx=ts.findIndex(t=>t&&t.length<=40&&/(?:マラソン|ハーフ|ウルトラ|駅伝|トライアスロン|トレイル|ロードレース|リレーマラソン)/.test(t)&&!/について|向け|完了済|目標タイム/.test(t));
+        if(raceCellIdx>=0){
+          const nm=ts[raceCellIdx];
+          let dt='',tm='',ds='';
+          r.forEach((cell,ci)=>{
+            if(ci===raceCellIdx)return;
+            const t=ts[ci];if(!t)return;
+            const d=normDate(t)||normDate(cRaw(cell));
+            if(d&&!dt){dt=d;return;}
+            const tmMatch=normTime(cell);
+            if(/^\d{1,2}:\d{2}(?::\d{2})?$/.test(tmMatch)&&!tm){tm=tmMatch;return;}
+            const subM=t.match(/サブ\s*(\d+(?:\.\d+)?)/);
+            if(subM&&!tm){
+              const h=parseFloat(subM[1]);
+              if(h>=2&&h<=6){const tot=Math.round(h*60)-1;tm=`${Math.floor(tot/60)}:${String(tot%60).padStart(2,'0')}:00`;}
+            }
+            if(t.length>=6&&!/(?:完了|終了|進行中|予定|マラソン|目標大会)/.test(t)&&!ds)ds=t;
+          });
+          const rowJoined=ts.join(' ');
+          const done=/完了|終了|完走|済/.test(rowJoined);
+          if(!raceCands.some(c=>c.name===nm&&c.date===dt)){
+            raceCands.push({name:nm,date:dt,time:tm,desc:ds,done,idx});
+          }
+          upd=1;
+        }
+      });
+
+      if(kvRace.name){
+        const ex=raceCands.find(c=>c.name===kvRace.name);
+        if(ex){
+          if(!ex.date&&kvRace.date)ex.date=kvRace.date;
+          if(!ex.time&&kvRace.time)ex.time=kvRace.time;
+          if(!ex.desc&&kvRace.desc)ex.desc=kvRace.desc;
+        }else{
+          raceCands.push({name:kvRace.name,date:kvRace.date,time:kvRace.time,desc:kvRace.desc,done:false,idx:999});
+        }
+      }
+
+      if(raceCands.length){
+        const score=c=>{
+          const isFuture=c.date&&c.date>=td;
+          if(!c.done&&isFuture)return 4;
+          if(isFuture)return 3;
+          if(!c.done)return 2;
+          return 1;
+        };
+        raceCands.sort((a,b)=>{
+          const sa=score(a),sb=score(b);
+          if(sb!==sa)return sb-sa;
+          if(sa>=3&&a.date&&b.date)return a.date.localeCompare(b.date);
+          if(a.date&&b.date&&a.date!==b.date)return b.date.localeCompare(a.date);
+          return b.idx-a.idx;
+        });
+        const best=raceCands[0];
+        S.goal.raceName=best.name;
+        if(best.date)S.goal.raceDate=best.date;
+        else if(kvRace.date)S.goal.raceDate=kvRace.date;
+        if(best.time)S.goal.raceTime=best.time;
+        else if(kvRace.time)S.goal.raceTime=kvRace.time;
+        S.goal.raceDesc=best.desc||kvRace.desc||'';
+        upd=1;
+      }else{
+        if(kvRace.date)S.goal.raceDate=kvRace.date;
+        if(kvRace.time)S.goal.raceTime=kvRace.time;
+        if(kvRace.desc)S.goal.raceDesc=kvRace.desc;
+      }
+
+      S.goalDiag=`${rows.length}行→${S.goal.raceName}(${S.goal.raceDate}/${S.goal.raceTime})`;
       return !!upd;
     };
 
@@ -243,6 +517,7 @@
         else if(/^(?:gh[\s_-]*repo|リポジトリ)$/i.test(k)&&id){S.cfg.repo=id.split('/').pop().replace(/\.git$/i,'');ok=1;}
         else if(/^(?:gh[\s_-]*path|ファイルパス)$/i.test(k)&&/\.html?$/i.test(id)){S.cfg.path=id;ok=1;}
         else if(/^(?:gh[\s_-]*token|トークン)$/i.test(k)){const a=v.replace(/[^\x21-\x7E]/g,'');if(a.length>=20){S.cfg.token=a;ok=1;}}
+        else if(/^(?:plan[\s_-]*sheet|予定タブ|トレーニング予定タブ)$/i.test(k)){S.cfg.planSheet=v;ok=1;}
       };
       rows.forEach(r=>{if(r.length>=2)kv(cTxt(r[0]),cTxt(r[1]));r.forEach(c=>{const t=cTxt(c).trim();if(t)kv('',t);});});
       return !!ok;
@@ -259,7 +534,64 @@
       return{kcal:kc,p,f,c:Math.max(80,Math.round((kc-p*4-f*9)/4)),fromSheet:0};
     };
     const latestBody=dk=>{const ks=Object.keys(S.body).sort();if(!ks.length)return null;const el=ks.filter(k=>k<=dk),pk=el.length?el[el.length-1]:ks[ks.length-1];return{date:pk,...S.body[pk]};};
-    const last7=()=>{const[y,m,d]=S.date.split('-').map(Number),a=[];for(let i=6;i>=0;i--){const dt=new Date(Date.UTC(y,m-1,d-i));a.push(dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0'));}return a;};
+    const latestField=(dk,field)=>{const ks=Object.keys(S.body).sort().filter(k=>k<=dk&&S.body[k]&&S.body[k][field]>0);if(!ks.length){const all=Object.keys(S.body).sort().filter(k=>S.body[k]&&S.body[k][field]>0);return all.length?{date:all[all.length-1],val:S.body[all[all.length-1]][field]}:null;}const pk=ks[ks.length-1];return{date:pk,val:S.body[pk][field]};};
+    const last7=()=>{const a=[];for(let i=6;i>=0;i--)a.push(addDays(S.date,-i));return a;};
+    const weekMonToSun=(dk,weekOffset=0)=>{
+      const[y,m,d]=dk.split('-').map(Number),cur=new Date(Date.UTC(y,m-1,d));
+      const offset=(cur.getUTCDay()+6)%7;
+      const mon=addDays(dk,-offset+weekOffset*7);
+      const a=[];for(let i=0;i<7;i++)a.push(addDays(mon,i));return a;
+    };
+    const planForDate=dk=>S.planByDate[dk]||S.planByDay[dayOfWeek(dk)]||null;
+
+    // Distance range extractor for Plan vs Actual comparison
+    const extractKmRange=pl=>{
+      if(!pl)return{min:0,max:0};
+      const src=`${pl.menu||''} ${pl.vol||''}`;
+      const totM=src.match(/計\s*(\d+(?:\.\d+)?)(?:\s*[〜~\-ー]\s*(\d+(?:\.\d+)?))?\s*km/i);
+      if(totM){
+        const a=parseFloat(totM[1])||0,b=parseFloat(totM[2])||a;
+        return{min:Math.min(a,b),max:Math.max(a,b)};
+      }
+      // Exclude pace patterns like 5:30/km
+      const cleaned=src.replace(/\d{1,2}[:'分]\d{2}(?:\s*[〜~\-ー]\s*\d{1,2}[:'分]\d{2})?\s*\/\s*km/gi,'');
+      const m=cleaned.match(/(\d+(?:\.\d+)?)(?:\s*[〜~\-ー]\s*(\d+(?:\.\d+)?))?\s*km/i);
+      if(m){
+        const a=parseFloat(m[1])||0,b=parseFloat(m[2])||a;
+        return{min:Math.min(a,b),max:Math.max(a,b)};
+      }
+      return{min:0,max:0};
+    };
+    const classifyPlan=pl=>{
+      if(!pl)return'rest';
+      const head=`${pl.cat||''} ${pl.menu||''}`;
+      const distSrc=`${head} ${pl.vol||''}`;
+      const rng=extractKmRange(pl);
+      if(rng.max===0&&/休養|オフ|レスト|休み|ランオフ|完全休養/.test(distSrc))return'rest';
+      if(rng.max>=15||/ロング|距離走|LSD|ハーフ|フルマラソン|レース|大会/i.test(head))return'long';
+      return'normal';
+    };
+    const styleByKind=kind=>{
+      if(kind==='rest')return{bar:'border-l-slate-200',chip:'bg-slate-100/90 text-slate-600 border-slate-200/80',dot:'bg-slate-400',badge:'bg-slate-100 text-slate-600 border-slate-200'};
+      if(kind==='long')return{bar:'border-l-amber-500',chip:'bg-amber-50/90 text-amber-800 border-amber-200/80',dot:'bg-amber-500',badge:'bg-amber-50 text-amber-800 border-amber-200'};
+      return{bar:'border-l-teal-500',chip:'bg-teal-50/85 text-teal-800 border-teal-200/80',dot:'bg-teal-500',badge:'bg-teal-50 text-teal-700 border-teal-200'};
+    };
+    const comparePlanActual=(pl,run,isPast)=>{
+      const isRestPlan=!pl||classifyPlan(pl)==='rest';
+      const rng=extractKmRange(pl);
+      if(run&&run.dist>0){
+        if(!pl||isRestPlan)return{label:'🔥 予定外ラン',cls:'bg-orange-100 text-orange-800'};
+        if(rng.min>0){
+          if(run.dist>=rng.min*0.92)return{label:'✅ 予定クリア',cls:'bg-emerald-100 text-emerald-800'};
+          const pct=Math.round(run.dist/rng.min*100);
+          return{label:`🏃 実施 (${pct}%)`,cls:'bg-sky-100 text-sky-800'};
+        }
+        return{label:'✅ 実施済',cls:'bg-emerald-100 text-emerald-800'};
+      }
+      if(pl&&isRestPlan)return isPast?{label:'🛌 予定通り休養',cls:'bg-slate-100 text-slate-600'}:{label:'🛌 休養予定',cls:'bg-slate-100 text-slate-600'};
+      if(pl)return isPast?{label:'未実施',cls:'bg-rose-50 text-rose-600 border border-rose-200'}:{label:'予定',cls:'bg-slate-100 text-slate-600'};
+      return{label:'',cls:''};
+    };
 
     // Action-focused commentary builders
     const buildAoiComment=(t,meals,kc,p,f,c,tr,days,b)=>{
@@ -283,13 +615,14 @@
       return lines.join('\n');
     };
 
-    const buildTakeruComment=(t,meals,kc,p,tr,days,b)=>{
+    const buildTakeruComment=(tr,plan,days,b)=>{
       const garKeys=Object.keys(S.garmin).sort().reverse(),lastRun=garKeys.length?S.garmin[garKeys[0]]:null,lines=[];
       if(days>0&&days<=7)lines.push(`いよいよ ${S.goal.raceName} まであと${days}日だぜ！目標タイム ${S.goal.raceTime} に向けて、ここからは「疲労を抜いてキレを出す」最終仕上げフェーズだ🔥`);
       else if(days===0)lines.push(`ついに ${S.goal.raceName} 当日だな！これまで積み上げてきた自分を信じて、前半は冷静にペースを刻み、後半に力を出し切ろうぜ🔥`);
       else if(days>7)lines.push(`${S.goal.raceName}（目標 ${S.goal.raceTime}）まであと${days}日！1日1日の積み重ねが後半30km以降の粘りにつながるぜ💪`);
-      else lines.push(`理想の走れるカラダに向けて、今日もいいコンディションを作っていこうぜ💪`);
+      else lines.push(`次の目標レースに向けて、今日も一歩ずつ走れるカラダを仕上げていこうぜ💪`);
       if(tr)lines.push(`今日の ${tr.dist.toFixed(1)}km ラン、ナイスファイト！走ったあとの筋繊維は栄養を欲してるから、タンパク質と糖質をしっかり入れて超回復を狙おうぜ。`);
+      else if(plan)lines.push(`今日の予定は「${plan.menu}」だな！${classifyPlan(plan)==='rest'?'休む日にこそ筋肉の回復が進む。ストレッチと睡眠で脚をフレッシュに戻そうぜ。':'目的を意識して、無理のないフォームでリズムよくこなしていこうぜ！'}`);
       else if(lastRun)lines.push(`今日は休養日だな！先日の ${lastRun.dist.toFixed(1)}km ランの疲労をしっかり抜くのも立派なトレーニングだ。軽いストレッチや入浴、十分な睡眠で脚をフレッシュに戻しておこう。`);
       else lines.push(`今日は休養・調整のタイミングだな！休む日にこそ筋肉の回復とエネルギー充填が進むから、焦らずカラダを労わって次の一本に備えようぜ。`);
       if(b&&b.weight){const dw=+(b.weight-S.goal.targetWeight).toFixed(1);lines.push(dw>0?`体重は目標まであと ${dw.toFixed(1)}kg！食事を極端に削るんじゃなくて、タンパク質を切らさず筋肉を守りながら体脂肪だけキレよく削っていこうぜ⚡`:`体重もバッチリ仕上がってるな！本番でエネルギー切れを起こさないよう、しっかり燃える燃料を入れて万全の状態で臨もうぜ⚡`);}
@@ -297,47 +630,358 @@
       return lines.join('\n');
     };
 
-    // Rendering
-    const render=()=>{
-      $('date-picker').value=S.date;
+    const footerHtml=()=>`<div class="pt-2 pb-4 text-center"><button type="button" onclick="FF.diag()" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600 transition">FitFuel AI ${VER} • システム診断 / GitHub反映</button></div>`;
+
+    const updateNavActive=()=>{
       document.querySelectorAll('.nav-btn').forEach(b=>b.className='nav-btn px-3 py-1 rounded-lg text-xs font-bold '+(b.dataset.nav===S.tab?'bg-white text-teal-700 shadow-2xs':'text-slate-600'));
-      document.querySelectorAll('.mnav-btn').forEach(b=>b.className='mnav-btn flex flex-col items-center justify-center gap-0.5 font-bold text-[11px] w-16 '+(b.dataset.mnav===S.tab?'text-teal-600':'text-slate-500'));
-      Object.values(charts).forEach(c=>{try{c.destroy();}catch(e){}});charts={};
-      if(S.tab==='dashboard')renderDash();else renderSet();
+      document.querySelectorAll('.mnav-btn').forEach(b=>b.className='mnav-btn flex flex-col items-center justify-center gap-0.5 font-bold text-[11px] w-24 '+(b.dataset.mnav===S.tab?'text-teal-600':'text-slate-500'));
     };
 
-    const renderDash=()=>{
-      const b=latestBody(S.date),tr=S.garmin[S.date],t=getTargets(S.date),meals=S.meals[S.date]||[];
+    const syncPaneState=()=>{
+      const pn=$('pane-nutrition'),pt=$('pane-training');
+      if(!pn||!pt)return;
+      pn.style.transform='';pt.style.transform='';
+      pn.classList.toggle('tab-pane-inactive',S.tab!=='nutrition');
+      pt.classList.toggle('tab-pane-inactive',S.tab!=='training');
+    };
+
+    // Build a single week slide (header range + summary + 7 non-selectable cards)
+    const buildWeekSlideHtml=offset=>{
+      const today=todayISO();
+      const weekKeys=weekMonToSun(S.date,offset);
+      const wStart=weekKeys[0],wEnd=weekKeys[6];
+      const fmtMD=dk=>`${+dk.slice(5,7)}/${+dk.slice(8,10)}`;
+      const weekRangeLabel=`${fmtMD(wStart)} (${dayOfWeek(wStart)}) 〜 ${fmtMD(wEnd)} (${dayOfWeek(wEnd)})`;
+      const weekTag=offset===0?'今週':(offset===1?'翌週':(offset===-1?'先週':(offset>0?`${offset}週後`:`${Math.abs(offset)}週前`)));
+
+      let wPlanMin=0,wPlanMax=0,wPlanRunDays=0,wActDist=0,wActKcal=0,wActRuns=0;
+      weekKeys.forEach(dk=>{
+        const pl=planForDate(dk),run=S.garmin[dk];
+        if(pl&&classifyPlan(pl)!=='rest'){
+          wPlanRunDays++;
+          const r=extractKmRange(pl);
+          wPlanMin+=r.min;wPlanMax+=r.max;
+        }
+        if(run&&run.dist>0){wActDist+=run.dist;wActKcal+=run.kcal;wActRuns++;}
+      });
+      const wPlanTargetMid=(wPlanMin+wPlanMax)/2;
+      const wAchPct=wPlanTargetMid>0?Math.min(100,Math.round(wActDist/wPlanTargetMid*100)):(wActDist>0?100:0);
+      const wPlanDistTxt=wPlanMax>0?(wPlanMin===wPlanMax?`${wPlanMin.toFixed(0)} km`:`${wPlanMin.toFixed(0)}〜${wPlanMax.toFixed(0)} km`):(wPlanRunDays>0?`${wPlanRunDays}日予定`:'予定なし');
+
+      const scheduleHtml=weekKeys.map(dk=>{
+        const pl=planForDate(dk),run=S.garmin[dk],isToday=dk===today,isPast=dk<today,wd=dayOfWeek(dk);
+        const showPlan=!!(pl&&(!isPast||S.planByDate[dk]||run));
+        const kind=run?(run.dist>=15?'long':'normal'):(showPlan?classifyPlan(pl):'rest');
+        const sty=styleByKind(kind);
+        const cmp=comparePlanActual(showPlan?pl:null,run,isPast);
+
+        let planHtml='';
+        if(showPlan){
+          planHtml=`
+            <div class="${run?'rounded-xl bg-slate-50/90 border border-slate-200/80 p-2.5':''} space-y-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600">予定</span>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug break-words">${esc(pl.menu)}</span>
+              </div>
+              ${pl.vol?`<div class="flex items-start gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-bold leading-snug break-words ${sty.chip}"><span class="w-1.5 h-1.5 rounded-full ${sty.dot} mt-1.5 shrink-0"></span><span class="min-w-0 break-words">${esc(pl.vol)}</span></div>`:''}
+              ${pl.memo&&!run?`<p class="text-[11px] text-slate-500 leading-relaxed break-words">${esc(pl.memo)}</p>`:''}
+            </div>`;
+        }
+
+        let actHtml='';
+        if(run){
+          const rng=extractKmRange(pl);
+          const diffKm=rng.min>0?+(run.dist-rng.min).toFixed(1):null;
+          actHtml=`
+            <div class="rounded-xl border p-2.5 space-y-1.5 ${kind==='long'?'bg-amber-50/60 border-amber-200/90':'bg-emerald-50/55 border-emerald-200/90'}">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600 text-white shrink-0">実績</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${esc(run.type)}</span>
+                </div>
+                <span class="text-xs font-extrabold ${kind==='long'?'text-amber-700':'text-teal-700'} shrink-0">${run.dist.toFixed(2)} km${diffKm!==null?` <span class="text-[10px] font-bold ${diffKm>=0?'text-emerald-600':'text-slate-500'}">(${diffKm>=0?'+':''}${diffKm}km)</span>`:''}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-bold text-slate-600">
+                <span>⏱ ${durJP(run.sec)}</span>
+                <span class="text-slate-300">・</span>
+                <span>👟 ${paceStr(run.pace)}</span>
+                <span class="text-slate-300">・</span>
+                <span>🔥 ${run.kcal}kcal</span>
+                ${run.hr?`<span class="text-slate-300">・</span><span>❤️ ${run.hr}bpm</span>`:''}
+              </div>
+            </div>`;
+        }
+
+        const emptyHtml=!showPlan&&!run?`<div class="text-xs font-semibold text-slate-400">${isPast?'休養 / 実績なし':'予定なし'}</div>`:'';
+        const cardSurface=isToday?'bg-teal-50/50 border-teal-300 shadow-2xs':'bg-white border-slate-200/90 shadow-2xs';
+
+        return`<div class="p-3.5 rounded-2xl border border-l-4 ${sty.bar} ${cardSurface} overflow-hidden space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+              <span class="text-xs font-extrabold ${isToday?'text-teal-800':'text-slate-700'}">${fmtMD(dk)} (${wd})</span>
+              ${isToday?'<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-teal-600 text-white">今日</span>':''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${kind==='long'?'<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">ロング</span>':''}
+              ${cmp.label?`<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${cmp.cls}">${cmp.label}</span>`:''}
+            </div>
+          </div>
+          ${planHtml}${actHtml}${emptyHtml}
+        </div>`;
+      }).join('');
+
+      return`<div class="space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h2 class="text-base sm:text-lg font-extrabold">${weekRangeLabel}</h2>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${offset===0?'bg-teal-100 text-teal-800':(offset>0?'bg-indigo-100 text-indigo-800':'bg-orange-100 text-orange-800')}">${weekTag}</span>
+          </div>
+          <div class="flex items-center gap-2.5 text-[10px] font-bold text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-500"></span>通常</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>ロング(15km+)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-300"></span>休養</span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-2">
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <div class="text-[10px] font-bold text-slate-400">📋 週間予定目安</div>
+              <div class="font-extrabold text-slate-800 text-sm mt-0.5">${wPlanDistTxt} <span class="text-[11px] font-bold text-slate-400">(${wPlanRunDays}日)</span></div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] font-bold text-emerald-700">✅ 週間走行実績</div>
+              <div class="font-extrabold text-teal-700 text-sm mt-0.5">${wActDist.toFixed(1)} km <span class="text-[11px] font-bold text-slate-500">(${wActRuns}回)</span></div>
+            </div>
+          </div>
+          ${wPlanTargetMid>0?`
+            <div class="space-y-1">
+              <div class="flex justify-between text-[10px] font-extrabold text-slate-500">
+                <span>予定達成率</span>
+                <span class="${wAchPct>=100?'text-emerald-600':'text-teal-700'}">${wAchPct}%${wActKcal>0?` ・ 消費 ${wActKcal.toLocaleString()} kcal`:''}</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden"><div class="h-full ${wAchPct>=100?'bg-emerald-500':'bg-teal-500'} rounded-full transition-all" style="width:${wAchPct}%"></div></div>
+            </div>
+          `:(wActKcal>0?`<div class="text-[10px] font-bold text-slate-500 text-right">週間消費カロリー: ${wActKcal.toLocaleString()} kcal</div>`:'')}
+        </div>
+
+        <div class="space-y-2">${scheduleHtml}</div>
+      </div>`;
+    };
+
+    const refreshWeekCarousel=()=>{
+      const card=$('weekly-plan-card');if(!card)return;
+      const track=$('weekly-plan-track');
+      if(track){
+        track.style.transition='none';
+        track.style.transform='translate3d(-33.333333%,0,0)';
+        track.innerHTML=`
+          <div class="week-slide">${buildWeekSlideHtml(S.weekOffset-1)}</div>
+          <div class="week-slide">${buildWeekSlideHtml(S.weekOffset)}</div>
+          <div class="week-slide">${buildWeekSlideHtml(S.weekOffset+1)}</div>`;
+      }
+      const btnWrap=$('week-reset-btn');
+      if(btnWrap)btnWrap.classList.toggle('hidden',S.weekOffset===0);
+      weekAnimLock=false;
+    };
+
+    const animateWeekSlide=(delta,customTargetOffset=null)=>{
+      const track=$('weekly-plan-track');
+      if(!track){S.weekOffset=customTargetOffset!==null?customTargetOffset:S.weekOffset+delta;refreshWeekCarousel();return;}
+      if(weekAnimLock)return;
+      weekAnimLock=true;
+      if(customTargetOffset!==null){
+        const slotIdx=delta>0?2:0;
+        const slide=track.children[slotIdx];
+        if(slide)slide.innerHTML=buildWeekSlideHtml(customTargetOffset);
+      }
+      track.style.transition='transform .28s cubic-bezier(.22,1,.36,1)';
+      track.style.transform=delta>0?'translate3d(-66.666667%,0,0)':'translate3d(0%,0,0)';
+      let done=0;
+      const fin=()=>{
+        if(done)return;done=1;
+        S.weekOffset=customTargetOffset!==null?customTargetOffset:S.weekOffset+delta;
+        refreshWeekCarousel();
+      };
+      track.addEventListener('transitionend',fin,{once:true});
+      setTimeout(fin,320);
+    };
+
+    const bindWeekSwipe=()=>{
+      const vp=$('weekly-plan-viewport'),track=$('weekly-plan-track');
+      if(!vp||!track)return;
+      let sx=0,sy=0,st=0,dx=0,dir=0,w=1;
+      vp.addEventListener('touchstart',e=>{
+        if(weekAnimLock||e.touches.length!==1)return;
+        sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();dx=0;dir=0;w=vp.clientWidth||1;
+        track.style.transition='none';
+      },{passive:true});
+      vp.addEventListener('touchmove',e=>{
+        if(weekAnimLock||e.touches.length!==1)return;
+        const cx=e.touches[0].clientX-sx,cy=e.touches[0].clientY-sy;
+        if(dir===0){
+          if(Math.abs(cx)>8||Math.abs(cy)>8){
+            dir=Math.abs(cx)>Math.abs(cy)*1.1?1:-1;
+          }
+        }
+        if(dir===1){
+          e.preventDefault();e.stopPropagation();
+          dx=Math.max(-w*0.98,Math.min(w*0.98,cx));
+          track.style.transform=`translate3d(${-w+dx}px,0,0)`;
+        }
+      },{passive:false});
+      const endDrag=e=>{
+        if(dir!==1){dir=0;return;}
+        e.stopPropagation();
+        const dt=Math.max(1,Date.now()-st),vel=Math.abs(dx)/dt;
+        if(Math.abs(dx)>Math.min(68,w*0.22)||(vel>0.35&&Math.abs(dx)>22)){
+          animateWeekSlide(dx<0?1:-1);
+        }else{
+          track.style.transition='transform .24s cubic-bezier(.22,1,.36,1)';
+          track.style.transform='translate3d(-33.333333%,0,0)';
+        }
+        dir=0;dx=0;
+      };
+      vp.addEventListener('touchend',endDrag,{passive:true});
+      vp.addEventListener('touchcancel',endDrag,{passive:true});
+    };
+
+    const switchTabAnimated=targetTab=>{
+      if(targetTab===S.tab){try{scrollTo({top:0,behavior:'smooth'});}catch(e){}return;}
+      const track=$('tab-track'),pn=$('pane-nutrition'),pt=$('pane-training');
+      if(!track||!pn||!pt){S.tab=targetTab;save();updateNavActive();return;}
+      if(tabAnimLock)return;
+      tabAnimLock=true;
+      const sy=Math.max(0,window.scrollY-56);
+      const targetPane=targetTab==='training'?pt:pn;
+      targetPane.classList.remove('tab-pane-inactive');
+      targetPane.style.transform=sy>0?`translateY(${sy}px)`:'';
+      void track.offsetWidth;
+      track.style.transition='transform .3s cubic-bezier(.22,1,.36,1)';
+      track.style.transform=targetTab==='training'?'translate3d(-50%,0,0)':'translate3d(0%,0,0)';
+      S.tab=targetTab;save();updateNavActive();
+      let done=0;
+      const fin=()=>{
+        if(done)return;done=1;
+        track.style.transition='none';
+        syncPaneState();
+        if(window.scrollY>0)try{window.scrollTo({top:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}
+        tabAnimLock=false;
+      };
+      track.addEventListener('transitionend',fin,{once:true});
+      setTimeout(fin,340);
+    };
+
+    const bindTabSwipe=()=>{
+      const vp=$('tab-viewport'),track=$('tab-track'),pn=$('pane-nutrition'),pt=$('pane-training');
+      if(!vp||!track||!pn||!pt)return;
+      let sx=0,sy=0,st=0,dx=0,dir=0,w=1,scrollOffset=0,ignore=false;
+      vp.addEventListener('touchstart',e=>{
+        ignore=false;
+        if(tabAnimLock||e.touches.length!==1||($('modal-root')&&$('modal-root').innerHTML)){ignore=true;return;}
+        if(e.target.closest('#weekly-plan-viewport,input,textarea,select')){ignore=true;return;}
+        sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();dx=0;dir=0;w=vp.clientWidth||1;
+        scrollOffset=Math.max(0,window.scrollY-56);
+      },{passive:true});
+      vp.addEventListener('touchmove',e=>{
+        if(ignore||tabAnimLock||e.touches.length!==1)return;
+        const cx=e.touches[0].clientX-sx,cy=e.touches[0].clientY-sy;
+        if(dir===0){
+          if(Math.abs(cx)>10||Math.abs(cy)>10){
+            if(Math.abs(cx)>Math.abs(cy)*1.15){
+              dir=1;
+              track.style.transition='none';
+              const other=S.tab==='nutrition'?pt:pn;
+              other.classList.remove('tab-pane-inactive');
+              other.style.transform=scrollOffset>0?`translateY(${scrollOffset}px)`:'';
+            }else dir=-1;
+          }
+        }
+        if(dir===1){
+          e.preventDefault();
+          const isNut=S.tab==='nutrition';
+          const base=isNut?0:-w;
+          let adj=cx;
+          if((isNut&&cx>0)||(!isNut&&cx<0))adj=cx*0.22;
+          else adj=Math.max(-w,Math.min(w,cx));
+          dx=cx;
+          track.style.transform=`translate3d(${base+adj}px,0,0)`;
+        }
+      },{passive:false});
+      const endDrag=()=>{
+        if(ignore||dir!==1){dir=0;return;}
+        const isNut=S.tab==='nutrition';
+        const dt=Math.max(1,Date.now()-st),vel=Math.abs(dx)/dt;
+        const goNext=isNut?(dx<-Math.min(72,w*0.22)||(dx<-26&&vel>0.38)):(dx>Math.min(72,w*0.22)||(dx>26&&vel>0.38));
+        tabAnimLock=true;
+        track.style.transition='transform .28s cubic-bezier(.22,1,.36,1)';
+        if(goNext){
+          const nextTab=isNut?'training':'nutrition';
+          track.style.transform=nextTab==='training'?'translate3d(-50%,0,0)':'translate3d(0%,0,0)';
+          S.tab=nextTab;save();updateNavActive();
+          let done=0;
+          const fin=()=>{
+            if(done)return;done=1;
+            track.style.transition='none';
+            syncPaneState();
+            if(window.scrollY>0)try{window.scrollTo({top:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}
+            tabAnimLock=false;
+          };
+          track.addEventListener('transitionend',fin,{once:true});
+          setTimeout(fin,320);
+        }else{
+          track.style.transform=isNut?'translate3d(0%,0,0)':'translate3d(-50%,0,0)';
+          let done=0;
+          const fin=()=>{
+            if(done)return;done=1;
+            track.style.transition='none';
+            syncPaneState();
+            tabAnimLock=false;
+          };
+          track.addEventListener('transitionend',fin,{once:true});
+          setTimeout(fin,300);
+        }
+        dir=0;dx=0;
+      };
+      vp.addEventListener('touchend',endDrag,{passive:true});
+      vp.addEventListener('touchcancel',endDrag,{passive:true});
+    };
+
+    const render=()=>{
+      $('date-picker').value=S.date;
+      updateNavActive();
+      Object.values(charts).forEach(c=>{try{c.destroy();}catch(e){}});charts={};
+      tabAnimLock=false;weekAnimLock=false;
+
+      $('app-main').innerHTML=`
+        <div id="tab-viewport" class="swipe-viewport">
+          <div id="tab-track" class="tab-track" style="transform:translate3d(${S.tab==='training'?'-50%':'0%'},0,0)">
+            <div id="pane-nutrition" class="tab-pane space-y-4 ${S.tab!=='nutrition'?'tab-pane-inactive':''}">${buildNutritionHtml()}</div>
+            <div id="pane-training" class="tab-pane space-y-4 ${S.tab!=='training'?'tab-pane-inactive':''}">${buildTrainingHtml()}</div>
+          </div>
+        </div>`;
+
+      initNutritionCharts();
+      bindWeekSwipe();
+      bindTabSwipe();
+    };
+
+    // ==================== LEFT TAB: 食事 ====================
+    const buildNutritionHtml=()=>{
+      const g=S.goal,b=latestBody(S.date),lf=latestField(S.date,'fat'),lm=latestField(S.date,'muscle');
+      const tr=S.garmin[S.date],t=getTargets(S.date),meals=S.meals[S.date]||[];
+      const cw=b?b.weight:68.3,cf=lf?lf.val:15.6,cm=lm?lm.val:0;
+      const dw=+(g.targetWeight-cw).toFixed(1),df=+(g.targetFat-cf).toFixed(1);
+      const wp=Math.max(10,Math.min(100,Math.round(100-Math.abs(dw)*15))),fpBar=Math.max(10,Math.min(100,Math.round(100-Math.abs(df)*12)));
       const kc=meals.reduce((s,m)=>s+(m.kcal||0),0),p=meals.reduce((s,m)=>s+(m.p||0),0),f=meals.reduce((s,m)=>s+(m.f||0),0),c=meals.reduce((s,m)=>s+(m.c||0),0);
       const diff=t.kcal-kc,over=diff<0,pp=Math.round(p/Math.max(1,t.p)*100),fp=Math.round(f/Math.max(1,t.f)*100),cp=Math.round(c/Math.max(1,t.c)*100);
       const mk=p*4+f*9+c*4,rp=mk?Math.round(p*4/mk*100):0,rf=mk?Math.round(f*9/mk*100):0,rc=mk?Math.max(0,100-rp-rf):0;
       const sc=meals.length?Math.max(25,Math.min(98,Math.round(85-Math.min(35,Math.abs(kc-t.kcal)/30)-(fp>110?Math.min(25,(fp-110)*.35):0)+Math.min(15,pp*.15)))):'--';
-      const bDate=b?b.date.split('-'):null,days=daysUntil(S.goal.raceDate);
-      const bodyDates=Object.keys(S.body).sort().reverse(),garDates=Object.keys(S.garmin).sort().reverse().slice(0,10);
+      const bDate=b?b.date.split('-'):null,days=daysUntil(g.raceDate),bodyDates=Object.keys(S.body).sort().reverse();
       const imgErr="if(!this.dataset.t){this.dataset.t='1';this.src='https://mkadoya.github.io/fitfuel-ai/'+this.dataset.f;}else{this.style.display='none';}";
       const aoiMsg=buildAoiComment(t,meals,kc,p,f,c,tr,days,b);
-      const takeruMsg=buildTakeruComment(t,meals,kc,p,tr,days,b);
 
-      $('app-main').innerHTML=`
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="card flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shrink-0">⚖️</div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-400">体組成・コンディション</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-100">${b?(b.date===S.date?`${+bDate[1]}/${+bDate[2]}測定`:`${+bDate[1]}/${+bDate[2]}時点`):'読込中'}</span></div>
-              <div class="flex items-baseline gap-2 mt-0.5"><span class="text-lg font-extrabold">${b?b.weight.toFixed(1):'--'} <span class="text-xs text-slate-500">kg</span></span><span class="text-xs font-bold text-slate-600">体脂肪 <span class="text-sky-600">${b&&b.fat?b.fat.toFixed(1):'--'}</span>%</span><span class="text-xs font-bold text-slate-600">筋肉 <span class="text-emerald-600">${b&&b.muscle?b.muscle.toFixed(1):'--'}</span>kg</span></div>
-              <p class="text-[11px] text-slate-500 mt-0.5 truncate">${esc(b?(b.note||`直近測定(${+bDate[1]}/${+bDate[2]})を表示中`):'スプレッドシート同期中...')}</p>
-            </div>
-          </div>
-          <div class="card flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white flex items-center justify-center shrink-0">🔥</div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-400">Garmin トレーニング実績</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-100">${tr?'ラン実施日':'休養日'}</span></div>
-              <div class="mt-0.5">${tr?`<span class="text-lg font-extrabold">${tr.dist.toFixed(2)} km</span> <span class="text-xs font-extrabold text-orange-600">-${tr.kcal} kcal</span>`:'<span class="text-sm font-extrabold text-slate-800">本日のラン記録なし</span>'}</div>
-              <p class="text-[11px] text-slate-500 mt-0.5 truncate">${tr?esc(`${tr.type} ・ ⏱ ${durJP(tr.sec)} ・ 👟 ${paceStr(tr.pace)}`):'普段の平均運動量から目標カロリーを算定中'}</p>
-            </div>
-          </div>
-        </div>
-
+      return`
         <div class="card space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div><span class="text-[11px] font-bold text-slate-400">DAILY NUTRITION &amp; PFC</span><h2 class="text-base sm:text-lg font-extrabold flex items-center gap-1.5 flex-wrap">今日の栄養バランス <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${t.fromSheet?'bg-indigo-50 text-indigo-700 border-indigo-200':'bg-teal-50 text-teal-700 border-teal-200'}">${t.fromSheet?'✨ 日別目標シート適用中':'自動目標'}</span></h2></div>
@@ -362,28 +1006,15 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 gap-3">
-          <div class="rounded-3xl p-4 sm:p-5 border border-sky-200/90 bg-gradient-to-br from-sky-50/90 via-white to-teal-50/80 shadow-xs space-y-2.5">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-sky-100 border-2 border-sky-200 shrink-0 overflow-hidden shadow-2xs"><img src="./aoi.jpg" data-f="aoi.jpg" onerror="${imgErr}" alt="あおい" class="w-full h-full object-cover object-top"/></div>
-              <div class="min-w-0">
-                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-600 text-white">スポーツ管理栄養士</span>
-                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">あおい（栄養アドバイス）</h3>
-              </div>
+        <div class="rounded-3xl p-4 sm:p-5 border border-sky-200/90 bg-gradient-to-br from-sky-50/90 via-white to-teal-50/80 shadow-xs space-y-2.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-sky-100 border-2 border-sky-200 shrink-0 overflow-hidden shadow-2xs"><img src="./aoi.jpg" data-f="aoi.jpg" onerror="${imgErr}" alt="あおい" class="w-full h-full object-cover object-top"/></div>
+            <div class="min-w-0">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-600 text-white">スポーツ管理栄養士</span>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">あおい（栄養アドバイス）</h3>
             </div>
-            <div class="rounded-2xl bg-white/85 border border-sky-100 p-3.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed whitespace-pre-line font-medium">${esc(aoiMsg)}</div>
           </div>
-
-          <div class="rounded-3xl p-4 sm:p-5 border border-amber-200/90 bg-gradient-to-br from-amber-50/90 via-white to-orange-50/80 shadow-xs space-y-2.5">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 border-2 border-amber-200 shrink-0 overflow-hidden shadow-2xs"><img src="./takeru.jpg" data-f="takeru.jpg" onerror="${imgErr}" alt="たける" class="w-full h-full object-cover object-top"/></div>
-              <div class="min-w-0">
-                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-600 text-white">筋肉＆ラン推進コーチ</span>
-                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">たける（コーチコメント）</h3>
-              </div>
-            </div>
-            <div class="rounded-2xl bg-white/85 border border-amber-100 p-3.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed whitespace-pre-line font-medium">${esc(takeruMsg)}</div>
-          </div>
+          <div class="rounded-2xl bg-white/85 border border-sky-100 p-3.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed whitespace-pre-line font-medium">${esc(aoiMsg)}</div>
         </div>
 
         <div class="space-y-3">
@@ -395,6 +1026,45 @@
             </div>`;}).join('')}
         </div>
 
+        <div class="sec-hd pt-1"><span>🎯</span><span>体組成の目標 &amp; 結果</span></div>
+
+        <div class="card space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-sky-500 to-teal-500 text-white flex items-center justify-center shrink-0">⚖️</div>
+              <div>
+                <span class="text-[10px] font-extrabold text-slate-400">BODY COMPOSITION</span>
+                <h3 class="text-sm sm:text-base font-extrabold leading-tight">体重 &amp; 体脂肪率</h3>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-100">${b?(b.date===S.date?`${+bDate[1]}/${+bDate[2]}測定`:`${+bDate[1]}/${+bDate[2]}時点`):'読込中'}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">期限 ${g.deadline.replace(/-/g,'/')}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-teal-50/55 border border-teal-100 p-3 space-y-1.5">
+              <div class="flex items-center justify-between"><span class="text-[11px] font-extrabold text-slate-500">体重</span><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-teal-600 text-white">${dw>0?'+':''}${dw.toFixed(1)}kg</span></div>
+              <div class="flex items-baseline gap-1 flex-wrap"><span class="text-xl font-extrabold text-slate-900">${cw.toFixed(1)}</span><span class="text-[11px] font-bold text-slate-400">→</span><span class="text-xs font-extrabold text-teal-700">🎯${(+g.targetWeight).toFixed(1)}kg</span></div>
+              <div class="w-full h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${wp}%"></div></div>
+            </div>
+
+            <div class="rounded-2xl bg-sky-50/55 border border-sky-100 p-3 space-y-1.5">
+              <div class="flex items-center justify-between"><span class="text-[11px] font-extrabold text-slate-500">体脂肪率</span><span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-sky-600 text-white">${df>0?'+':''}${df.toFixed(1)}%</span></div>
+              <div class="flex items-baseline gap-1 flex-wrap"><span class="text-xl font-extrabold text-slate-900">${cf.toFixed(1)}</span><span class="text-[11px] font-bold text-slate-400">→</span><span class="text-xs font-extrabold text-sky-700">🎯${(+g.targetFat).toFixed(1)}%</span></div>
+              <div class="w-full h-1.5 bg-white rounded-full overflow-hidden"><div class="h-full bg-indigo-500 rounded-full" style="width:${fpBar}%"></div></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+            <span class="truncate">${esc(b&&b.note?b.note:'タニタ体組成・体調ログ連動中')}</span>
+            ${cm?`<span class="font-bold text-emerald-700 shrink-0">筋肉 ${cm.toFixed(1)}kg</span>`:''}
+          </div>
+        </div>
+
+        <div class="sec-hd pt-1"><span>📊</span><span>1週間の結果</span></div>
+
         <div class="card space-y-4">
           <div><span class="text-[11px] font-bold text-teal-600">統合データ推移</span><h2 class="text-lg font-extrabold">カロリー &amp; PFC 週間推移</h2></div>
           <div class="rounded-2xl border border-slate-100 bg-slate-50/40 p-3"><h3 class="text-xs font-extrabold mb-2">摂取カロリー vs 目標ライン (kcal)</h3><div class="h-52"><canvas id="ch-cal"></canvas></div></div>
@@ -404,79 +1074,10 @@
         <div class="card space-y-3">
           <div class="flex justify-between items-start"><div><span class="text-[11px] font-bold text-sky-600">体組成・コンディション推移</span><h2 class="text-lg font-extrabold">体重 &amp; 体脂肪率グラフ</h2></div><span id="body-cnt-b" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">週間推移</span></div>
           <div class="h-52"><canvas id="ch-body"></canvas></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${bodyDates.slice(0,2).map((dk,i)=>{const cur=S.body[dk],prv=bodyDates[i+1]?S.body[bodyDates[i+1]]:null,df=prv?+(cur.weight-prv.weight).toFixed(1):0;return`<div class="px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 flex justify-between text-xs font-extrabold"><span class="text-slate-400">${+dk.slice(5,7)}/${+dk.slice(8,10)}</span><span>${cur.weight.toFixed(1)}kg <span class="${df>0?'text-rose-500':'text-emerald-600'}">${prv?`(${df>=0?'+':''}${df.toFixed(1)})`:''}</span></span><span class="text-orange-600">${cur.fat?cur.fat.toFixed(1)+'%':''}</span></div>`;}).join('')}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${bodyDates.slice(0,2).map((dk,i)=>{const cur=S.body[dk],prv=bodyDates[i+1]?S.body[bodyDates[i+1]]:null,df2=prv?+(cur.weight-prv.weight).toFixed(1):0;return`<div class="px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 flex justify-between text-xs font-extrabold"><span class="text-slate-400">${+dk.slice(5,7)}/${+dk.slice(8,10)}</span><span>${cur.weight.toFixed(1)}kg <span class="${df2>0?'text-rose-500':'text-emerald-600'}">${prv?`(${df2>=0?'+':''}${df2.toFixed(1)})`:''}</span></span><span class="text-orange-600">${cur.fat?cur.fat.toFixed(1)+'%':''}</span></div>`;}).join('')}</div>
         </div>
 
-        <div class="card space-y-3">
-          <div><span class="text-[10px] font-extrabold text-orange-600">GARMIN ACTIVITY LOGS</span><h2 class="text-lg font-extrabold">直近のランニング実績</h2></div>
-          <div class="space-y-2 max-h-80 overflow-y-auto">${garDates.length?garDates.map(dk=>{const g=S.garmin[dk];return`<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1"><div class="flex justify-between text-xs font-extrabold"><span class="text-slate-400">${dk.replace(/-/g,'/')}</span><span class="text-orange-600">${g.dist.toFixed(2)} km / ${g.kcal} kcal</span></div><div class="text-xs sm:text-sm font-extrabold">${esc(g.type)}</div><div class="text-[11px] font-bold text-slate-600">⏱ ${durJP(g.sec)} ・ 👟 ${paceStr(g.pace)}${g.hr?` ・ ❤️ ${g.hr}bpm`:''}</div></div>`;}).join(''):'<div class="py-4 text-center text-xs text-slate-400">同期待機中</div>'}</div>
-        </div>`;
-
-      if(typeof Chart==='undefined')return;
-      const ks=last7(),lbs=ks.map(k=>`${+k.slice(5,7)}/${+k.slice(8,10)}`);
-      const ws=ks.map(k=>S.body[k]?S.body[k].weight:null);
-      if($('body-cnt-b'))$('body-cnt-b').textContent=`週間推移 (${ws.filter(v=>v!==null).length}/7日測定)`;
-      try{
-        charts.cal=new Chart($('ch-cal'),{type:'bar',data:{labels:lbs,datasets:[{label:'摂取カロリー',data:ks.map(k=>(S.meals[k]||[]).reduce((s,m)=>s+(m.kcal||0),0)),backgroundColor:'#14b8a6',borderRadius:8,order:2},{type:'line',label:'目標ライン',data:ks.map(k=>getTargets(k).kcal),borderColor:'#f59e0b',borderDash:[5,5],borderWidth:2.5,pointRadius:0,order:1}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true},x:{grid:{display:false}}}}});
-        charts.pfc=new Chart($('ch-pfc'),{type:'line',data:{labels:lbs,datasets:[{label:'P(g)',data:ks.map(k=>+(S.meals[k]||[]).reduce((s,m)=>s+(m.p||0),0).toFixed(1)),borderColor:'#6366f1',tension:.35},{label:'F(g)',data:ks.map(k=>+(S.meals[k]||[]).reduce((s,m)=>s+(m.f||0),0).toFixed(1)),borderColor:'#f59e0b',tension:.35},{label:'C(g)',data:ks.map(k=>+(S.meals[k]||[]).reduce((s,m)=>s+(m.c||0),0).toFixed(1)),borderColor:'#10b981',tension:.35}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true},x:{grid:{display:false}}}}});
-        charts.body=new Chart($('ch-body'),{type:'line',data:{labels:lbs,datasets:[{label:'体重(kg)',data:ws,borderColor:'#0284c7',yAxisID:'y',tension:.3,spanGaps:true},{label:'目標体重',data:ks.map(()=>S.goal.targetWeight),borderColor:'#14b8a6',borderDash:[4,4],pointRadius:0,yAxisID:'y'},{label:'体脂肪(%)',data:ks.map(k=>S.body[k]&&S.body[k].fat?S.body[k].fat:null),borderColor:'#f97316',yAxisID:'y1',tension:.3,spanGaps:true}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{position:'left'},y1:{position:'right',grid:{display:false}},x:{grid:{display:false}}}}});
-      }catch(e){}
-    };
-
-    const renderSet=()=>{
-      const g=S.goal,b=latestBody(S.date),cw=b?b.weight:68.3,cf=b&&b.fat?b.fat:15.6,dw=+(g.targetWeight-cw).toFixed(1),df=+(g.targetFat-cf).toFixed(1);
-      const t=getTargets(S.date),dl=daysUntil(g.raceDate),rd=g.raceDate?g.raceDate.split('-'):['2026','12','06'];
-      const wp=Math.max(10,Math.min(100,Math.round(100-Math.abs(dw)*15))),fp=Math.max(10,Math.min(100,Math.round(100-Math.abs(df)*12)));
-
-      $('app-main').innerHTML=`
-        <div class="rounded-3xl p-5 bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-950 text-white shadow-lg space-y-4">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-amber-300">⚑ ${rd[0]}年${+rd[1]}月${+rd[2]}日 開催</div>
-          <div><h2 class="text-xl sm:text-2xl font-extrabold">${esc(g.raceName)}</h2><div class="inline-flex mt-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-xs font-extrabold text-amber-300">⏱ 目標タイム: ${esc(g.raceTime)}</div><p class="text-xs text-slate-200/90 mt-2.5">${esc(g.raceDesc||`目標タイム ${g.raceTime} 達成に向けて調整します。`)}</p></div>
-          <div class="rounded-2xl bg-white/10 p-3.5 flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-lg">🔥</div><div><div class="text-[11px] font-bold text-amber-300">決戦カウントダウン</div><div class="text-xl font-extrabold">${dl>0?`あと${dl}日`:(dl===0?'本日決戦！':'大会完了')}</div></div></div>
-          <div class="space-y-1"><div class="flex justify-between text-[11px] font-bold"><span class="text-emerald-300">🏁 コンディション調整ロードマップ</span><span class="text-amber-300">${dl<=7?'スピード仕上げ＆疲労抜き期':'レースペース定着期'}</span></div><div class="w-full h-2 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-gradient-to-r from-teal-400 to-amber-400" style="width:${dl<=7?88:65}%"></div></div></div>
-        </div>
-
-        <div class="card space-y-3">
-          <div class="flex justify-between items-center"><div><span class="text-[10px] font-extrabold text-slate-400">WEIGHT TARGET</span><h3 class="text-base font-extrabold">⚖️ 目標体重 &amp; 達成ペース</h3></div><span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">期限: ${g.deadline.replace(/-/g,'/')}</span></div>
-          <div class="rounded-2xl bg-teal-50/50 border border-teal-100 p-3.5 flex justify-between items-center">
-            <div><div class="text-[11px] text-slate-400 font-bold">現在体重</div><div class="text-xl font-extrabold">${cw.toFixed(1)} kg</div></div>
-            <div class="text-center"><span class="px-3 py-0.5 rounded-full bg-teal-600 text-white text-xs font-extrabold">${dw>0?'+':''}${dw.toFixed(1)} kg</span><div class="text-teal-600 font-bold">→</div></div>
-            <div class="text-right"><div class="text-[11px] text-teal-700 font-bold">🎯 目標体重</div><div class="text-xl font-extrabold text-teal-700">${(+g.targetWeight).toFixed(1)} kg</div></div>
-          </div>
-          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${wp}%"></div></div>
-        </div>
-
-        <div class="card space-y-3">
-          <div class="flex justify-between items-center"><div><span class="text-[10px] font-extrabold text-slate-400">BODY FAT TARGET</span><h3 class="text-base font-extrabold">📉 目標体脂肪率 &amp; 絞り込み</h3></div><span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">タニタ連動</span></div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3.5 flex justify-between items-center">
-            <div><div class="text-[11px] text-slate-400 font-bold">現在体脂肪率</div><div class="text-xl font-extrabold">${cf.toFixed(1)} %</div></div>
-            <div class="text-center"><span class="px-3 py-0.5 rounded-full bg-sky-600 text-white text-xs font-extrabold">${df>0?'+':''}${df.toFixed(1)} %</span><div class="text-sky-600 font-bold">→</div></div>
-            <div class="text-right"><div class="text-[11px] text-sky-700 font-bold">🎯 目標体脂肪率</div><div class="text-xl font-extrabold text-sky-700">${(+g.targetFat).toFixed(1)} %</div></div>
-          </div>
-          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-500" style="width:${fp}%"></div></div>
-        </div>
-
-        <div class="card space-y-4">
-          <div class="flex justify-between items-start"><div><span class="text-[10px] font-extrabold text-teal-600">ENERGY &amp; MACRO BLUEPRINT</span><h3 class="text-base sm:text-lg font-extrabold">1日の目標カロリー &amp; PFC 設計図</h3></div><span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">${t.fromSheet?'日別目標連動':'全自動連動'}</span></div>
-          <div class="relative w-44 h-44 mx-auto flex items-center justify-center"><canvas id="ch-bp"></canvas><div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span class="text-[10px] font-bold text-slate-400">1日の目標摂取</span><span class="text-lg font-extrabold">${t.kcal.toLocaleString()} kcal</span></div></div>
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="p-2 rounded-2xl bg-indigo-50 border border-indigo-100"><div class="text-[11px] font-extrabold text-indigo-700">P タンパク</div><div class="text-base font-extrabold">${t.p}g</div><div class="text-[10px] text-slate-500">${t.p*4} kcal</div></div>
-            <div class="p-2 rounded-2xl bg-amber-50 border border-amber-100"><div class="text-[11px] font-extrabold text-amber-700">F 脂質</div><div class="text-base font-extrabold">${t.f}g</div><div class="text-[10px] text-slate-500">${t.f*9} kcal</div></div>
-            <div class="p-2 rounded-2xl bg-emerald-50 border border-emerald-100"><div class="text-[11px] font-extrabold text-emerald-700">C 炭水化物</div><div class="text-base font-extrabold">${t.c}g</div><div class="text-[10px] text-slate-500">${t.c*4} kcal</div></div>
-          </div>
-        </div>
-
-        <div class="rounded-3xl p-5 bg-teal-50/40 border border-teal-200 space-y-3">
-          <div><span class="text-[10px] font-extrabold text-teal-600">RACE GOAL SETTINGS</span><h3 class="text-base font-extrabold">🏁 大会目標の設定</h3></div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
-            <div><label class="text-xs font-bold text-slate-700">大会名</label><input id="f-rname" class="inp mt-1" value="${esc(g.raceName)}"/></div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div><label class="text-xs font-bold text-slate-700">📅 大会開催日</label><input type="date" id="f-rdate" class="inp mt-1" value="${esc(g.raceDate)}"/></div>
-              <div><label class="text-xs font-bold text-slate-700">⏱ 目標タイム</label><input id="f-rtime" class="inp mt-1 text-teal-800" value="${esc(g.raceTime)}"/></div>
-            </div>
-            <button type="button" onclick="FF.saveRaceGoal()" class="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-extrabold">💾 大会目標を保存</button>
-          </div>
-        </div>
+        <div class="sec-hd pt-1"><span>⚙️</span><span>目標設定</span></div>
 
         <div class="rounded-3xl p-5 bg-sky-50/40 border border-sky-200 space-y-3">
           <div><span class="text-[10px] font-extrabold text-sky-600">WEIGHT GOAL SETTINGS</span><h3 class="text-base font-extrabold">⚖️ 体重・体脂肪目標の設定</h3></div>
@@ -489,21 +1090,148 @@
             <button type="button" onclick="FF.saveBodyGoal()" class="w-full py-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-extrabold">💾 体重・体脂肪目標を保存</button>
           </div>
         </div>
-
-        <div class="card border-indigo-200 space-y-3">
-          <div><span class="text-[10px] font-extrabold text-indigo-600">ANDROID APP UPDATE</span><h3 class="text-base font-extrabold">📱 Androidアプリ 最新化</h3></div>
-          <button type="button" id="btn-self-dep" onclick="FF.deploySelf()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white text-xs sm:text-sm font-extrabold shadow-md">
-            ⚡ いま開いている最新画面(${VER})をそのままGitHubへ反映
-          </button>
-          <div id="dep-st" class="hidden p-3 rounded-xl text-xs font-bold"></div>
-        </div>`;
-
-      if(typeof Chart!=='undefined'){
-        try{charts.bp=new Chart($('ch-bp'),{type:'doughnut',data:{labels:['P','F','C'],datasets:[{data:[t.p*4,t.f*9,t.c*4],backgroundColor:['#4f46e5','#f59e0b','#10b981'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});}catch(e){}
-      }
+        ${footerHtml()}`;
     };
 
-    // Modals (Staples only + Confirm Add / Delete)
+    const initNutritionCharts=()=>{
+      if(typeof Chart==='undefined')return;
+      const ks=last7(),lbs=ks.map(k=>`${+k.slice(5,7)}/${+k.slice(8,10)}`);
+      const ws=ks.map(k=>S.body[k]?S.body[k].weight:null);
+      if($('body-cnt-b'))$('body-cnt-b').textContent=`週間推移 (${ws.filter(v=>v!==null).length}/7日測定)`;
+      try{
+        charts.cal=new Chart($('ch-cal'),{type:'bar',data:{labels:lbs,datasets:[{label:'摂取カロリー',data:ks.map(k=>(S.meals[k]||[]).reduce((s,m)=>s+(m.kcal||0),0)),backgroundColor:'#14b8a6',borderRadius:8,order:2},{type:'line',label:'目標ライン',data:ks.map(k=>getTargets(k).kcal),borderColor:'#f59e0b',borderDash:[5,5],borderWidth:2.5,pointRadius:0,order:1}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true},x:{grid:{display:false}}}}});
+        charts.pfc=new Chart($('ch-pfc'),{type:'line',data:{labels:lbs,datasets:[{label:'P(g)',data:ks.map(k=>+(S.meals[k]||[]).reduce((s,m)=>s+(m.p||0),0).toFixed(1)),borderColor:'#6366f1',tension:.35},{label:'F(g)',data:ks.map(k=>+(S.meals[k]||[]).reduce((s,m)=>s+(m.f||0),0).toFixed(1)),borderColor:'#f59e0b',tension:.35},{label:'C(g)',data:ks.map(k=>+(S.meals[k]||[]).reduce((s,m)=>s+(m.c||0),0).toFixed(1)),borderColor:'#10b981',tension:.35}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true},x:{grid:{display:false}}}}});
+        charts.body=new Chart($('ch-body'),{type:'line',data:{labels:lbs,datasets:[{label:'体重(kg)',data:ws,borderColor:'#0284c7',yAxisID:'y',tension:.3,spanGaps:true},{label:'目標体重',data:ks.map(()=>S.goal.targetWeight),borderColor:'#14b8a6',borderDash:[4,4],pointRadius:0,yAxisID:'y'},{label:'体脂肪(%)',data:ks.map(k=>S.body[k]&&S.body[k].fat?S.body[k].fat:null),borderColor:'#f97316',yAxisID:'y1',tension:.3,spanGaps:true}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{position:'left'},y1:{position:'right',grid:{display:false}},x:{grid:{display:false}}}}});
+      }catch(e){}
+    };
+
+    // ==================== RIGHT TAB: トレーニング ====================
+    const buildTrainingHtml=()=>{
+      const g=S.goal,b=latestBody(S.date),tr=S.garmin[S.date],todayPlan=planForDate(S.date),today=todayISO();
+      const dl=daysUntil(g.raceDate),rd=g.raceDate?g.raceDate.split('-'):['2026','12','06'];
+      const phaseTxt=dl<0?'次戦準備期':(dl<=7?'仕上げ＆疲労抜き期':(dl<=28?'レースペース定着期':(dl<=70?'持久力強化期':'ベース構築期')));
+      const phasePct=dl<0?100:(dl<=7?90:(dl<=28?72:(dl<=70?50:28)));
+      const imgErr="if(!this.dataset.t){this.dataset.t='1';this.src='https://mkadoya.github.io/fitfuel-ai/'+this.dataset.f;}else{this.style.display='none';}";
+      const takeruMsg=buildTakeruComment(tr,todayPlan,dl,b);
+      const todayKind=tr?(tr.dist>=15?'long':'normal'):classifyPlan(todayPlan);
+      const todaySty=styleByKind(todayKind);
+      const todayCmp=comparePlanActual(todayPlan,tr,S.date<today);
+      const fmtMD=dk=>`${+dk.slice(5,7)}/${+dk.slice(8,10)}`;
+
+      const planMissingBox=!S.planMeta.count?`
+        <div class="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2 text-[11px]">
+          <div class="font-extrabold text-amber-800">⚠️ 予定シートが見つかりませんでした（シート名が異なる可能性があります）</div>
+          <div class="flex items-center gap-1.5">
+            <input id="custom-plan-sheet" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-bold" placeholder="正確なタブ名（例: 今月のトレーニング予定）" value="${esc(S.cfg.planSheet||'今月のトレーニング予定')}"/>
+            <button type="button" onclick="FF.setPlanSheet()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-extrabold shrink-0">再読込</button>
+          </div>
+        </div>`:'';
+
+      return`
+        <div class="sec-hd"><span>🏁</span><span>大会・トレーニング目標</span></div>
+
+        <div class="rounded-3xl p-5 bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-950 text-white shadow-lg space-y-4">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-amber-300">⚑ ${rd[0]}年${+rd[1]}月${+rd[2]}日 開催</div>
+          <div><h2 class="text-xl sm:text-2xl font-extrabold">${esc(g.raceName)}</h2><div class="inline-flex mt-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-xs font-extrabold text-amber-300">⏱ 目標タイム: ${esc(g.raceTime)}</div><p class="text-xs text-slate-200/90 mt-2.5">${esc(g.raceDesc||`目標タイム ${g.raceTime} 達成に向けて調整します。`)}</p></div>
+          <div class="rounded-2xl bg-white/10 p-3.5 flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-lg">🔥</div><div><div class="text-[11px] font-bold text-amber-300">決戦カウントダウン</div><div class="text-xl font-extrabold">${dl>0?`あと${dl}日`:(dl===0?'本日決戦！':'大会完了')}</div></div></div>
+          <div class="space-y-1"><div class="flex justify-between items-center gap-2 text-[11px] font-bold"><span class="text-emerald-300 whitespace-nowrap">🏁 調整ロードマップ</span><span class="text-amber-300 whitespace-nowrap">${phaseTxt}</span></div><div class="w-full h-2 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-gradient-to-r from-teal-400 to-amber-400" style="width:${phasePct}%"></div></div></div>
+        </div>
+
+        <div class="sec-hd pt-1"><span>🔥</span><span>今日の予定 vs 実績</span></div>
+
+        <div class="card space-y-3 overflow-hidden">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-extrabold text-slate-800">${fmtMD(S.date)} (${dayOfWeek(S.date)}) の対比</span>
+              ${todayKind==='long'?'<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">ロング</span>':''}
+            </div>
+            ${todayCmp.label?`<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0 ${todayCmp.cls}">${todayCmp.label}</span>`:''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-3.5 space-y-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-slate-700 text-white">予定</span>
+                <span class="text-[11px] font-bold text-slate-400">トレーニングメニュー</span>
+              </div>
+              <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug break-words">${todayPlan?esc(todayPlan.menu):'予定の登録なし'}</div>
+              ${todayPlan&&todayPlan.vol?`<div class="flex items-start gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold leading-snug break-words ${todaySty.chip}"><span class="w-1.5 h-1.5 rounded-full ${todaySty.dot} mt-1.5 shrink-0"></span><span class="min-w-0 break-words">${esc(todayPlan.vol)}</span></div>`:''}
+              ${todayPlan&&todayPlan.memo?`<p class="text-[11px] text-slate-500 leading-relaxed break-words">${esc(todayPlan.memo)}</p>`:''}
+            </div>
+
+            <div class="rounded-2xl border p-3.5 space-y-1.5 ${tr?(todayKind==='long'?'bg-amber-50/60 border-amber-200/90':'bg-emerald-50/60 border-emerald-200/90'):'bg-slate-50/50 border-slate-200/70'}">
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${tr?'bg-emerald-600 text-white':'bg-slate-200 text-slate-600'}">実績</span>
+                  <span class="text-[11px] font-bold text-slate-400">Garmin 記録</span>
+                </div>
+                ${tr?`<span class="text-[11px] font-extrabold text-orange-600">-${tr.kcal} kcal</span>`:''}
+              </div>
+              ${tr?`
+                <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug break-words">${esc(tr.type)}</div>
+                <div class="text-lg font-extrabold ${todayKind==='long'?'text-amber-700':'text-teal-700'}">${tr.dist.toFixed(2)} <span class="text-xs font-bold">km</span></div>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-bold text-slate-600">
+                  <span>⏱ ${durJP(tr.sec)}</span><span class="text-slate-300">・</span><span>👟 ${paceStr(tr.pace)}</span>${tr.hr?`<span class="text-slate-300">・</span><span>❤️ ${tr.hr}bpm</span>`:''}
+                </div>
+              `:`
+                <div class="text-sm font-extrabold text-slate-500 pt-1">本日のラン実績なし</div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">${todayPlan&&classifyPlan(todayPlan)==='rest'?'休養日としてしっかりリカバリーしましょう。':'Garminの同期が完了すると実績が自動反映されます。'}</p>
+              `}
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-3xl p-4 sm:p-5 border border-amber-200/90 bg-gradient-to-br from-amber-50/90 via-white to-orange-50/80 shadow-xs space-y-2.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 border-2 border-amber-200 shrink-0 overflow-hidden shadow-2xs"><img src="./takeru.jpg" data-f="takeru.jpg" onerror="${imgErr}" alt="たける" class="w-full h-full object-cover object-top"/></div>
+            <div class="min-w-0">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-600 text-white">筋肉＆ラン推進コーチ</span>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 truncate">たける（コーチコメント）</h3>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-white/85 border border-amber-100 p-3.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed whitespace-pre-line font-medium">${esc(takeruMsg)}</div>
+        </div>
+
+        <div class="sec-hd pt-1"><span>🗓️</span><span>1週間の予定 vs 実績</span></div>
+
+        <div id="weekly-plan-card" class="card space-y-3 select-none">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold text-teal-600 truncate">PLAN VS ACTUAL • 左右スワイプで週送り</span>
+            <div class="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-full border border-slate-200/80 shrink-0 ml-auto">
+              <button type="button" onclick="FF.moveWeek(-1)" class="px-2 py-1 rounded-full hover:bg-white text-[11px] font-extrabold text-slate-700 whitespace-nowrap transition">‹ 前週</button>
+              <button type="button" id="week-reset-btn" onclick="FF.resetWeek()" class="${S.weekOffset===0?'hidden ':''}px-2 py-1 rounded-full bg-white text-[10px] font-extrabold text-teal-700 shadow-2xs whitespace-nowrap">今週</button>
+              <button type="button" onclick="FF.moveWeek(1)" class="px-2 py-1 rounded-full hover:bg-white text-[11px] font-extrabold text-slate-700 whitespace-nowrap transition">翌週 ›</button>
+            </div>
+          </div>
+
+          ${planMissingBox}
+
+          <div id="weekly-plan-viewport" class="swipe-viewport" style="touch-action:pan-y">
+            <div id="weekly-plan-track" class="week-track" style="transform:translate3d(-33.333333%,0,0)">
+              <div class="week-slide">${buildWeekSlideHtml(S.weekOffset-1)}</div>
+              <div class="week-slide">${buildWeekSlideHtml(S.weekOffset)}</div>
+              <div class="week-slide">${buildWeekSlideHtml(S.weekOffset+1)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-hd pt-1"><span>⚙️</span><span>目標設定</span></div>
+
+        <div class="rounded-3xl p-5 bg-teal-50/40 border border-teal-200 space-y-3">
+          <div><span class="text-[10px] font-extrabold text-teal-600">RACE GOAL SETTINGS</span><h3 class="text-base font-extrabold">🏁 大会目標の設定</h3></div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+            <div><label class="text-xs font-bold text-slate-700">大会名</label><input id="f-rname" class="inp mt-1" value="${esc(g.raceName)}"/></div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="text-xs font-bold text-slate-700">📅 大会開催日</label><input type="date" id="f-rdate" class="inp mt-1" value="${esc(g.raceDate)}"/></div>
+              <div><label class="text-xs font-bold text-slate-700">⏱ 目標タイム</label><input id="f-rtime" class="inp mt-1 text-teal-800" value="${esc(g.raceTime)}"/></div>
+            </div>
+            <button type="button" onclick="FF.saveRaceGoal()" class="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-extrabold">💾 大会目標を保存</button>
+          </div>
+        </div>
+        ${footerHtml()}`;
+    };
+
+    // Modals (Staples + Confirm Add / Delete)
     const closeModal=()=>{$('modal-root').innerHTML='';pendingAdd=null;pendingDel=null;};
     const staples=()=>{const mp={};Object.values(S.meals).forEach(a=>(a||[]).forEach(m=>{const k=m.name.trim();if(!k)return;if(!mp[k])mp[k]={slot:m.slot,count:0,name:k,kcal:m.kcal,p:m.p,f:m.f,c:m.c};mp[k].count++;}));const r=Object.values(mp).sort((a,b)=>b.count-a.count);return r.length?r.slice(0,15):DEF_STAPLES;};
 
@@ -550,18 +1278,19 @@
       const mr=cl.querySelector('#modal-root');if(mr)mr.innerHTML='';
       const tb=cl.querySelector('#toast-banner');if(tb)tb.classList.add('hidden');
       const db=cl.querySelector('#diag-banner');if(db)db.style.display='none';
+      const ds=cl.querySelector('#dep-st');if(ds){ds.classList.add('hidden');ds.textContent='';}
       const dp=cl.querySelector('#date-picker');if(dp)dp.removeAttribute('value');
       return'<!DOCTYPE html>\n'+cl.outerHTML;
     };
     const pushToGitHub=async code=>{
       const st=$('dep-st'),btn=$('btn-self-dep');if(!st)return;
       if(btn)btn.disabled=true;
-      st.className='p-3 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200';
-      st.textContent=`⏳ GitHubへ最新コード(${VER})を反映中...`;st.classList.remove('hidden');
+      st.className='text-[11px] font-bold px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200';
+      st.textContent=`⏳ GitHubへ反映中(${VER})...`;st.classList.remove('hidden');
       try{const sr=await fetchSheet('設定');applyCfg(sr);save();}catch(e){}
       const tk=(S.cfg.token||'').replace(/[^\x21-\x7E]/g,'');
       const ow=normGhId(S.cfg.owner||'mkadoya'),rp=normGhId(S.cfg.repo||'fitfuel-ai'),pt=normGhId(S.cfg.path||'index.html');
-      if(!tk){if(btn)btn.disabled=false;st.className='p-3 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';st.textContent='❌ トークン未検出。スプレッドシート「設定」タブを確認してください。';return;}
+      if(!tk){if(btn)btn.disabled=false;st.className='text-[11px] font-bold px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200';st.textContent='❌ トークン未検出（「設定」タブ確認）';return;}
       const api=`https://api.github.com/repos/${ow}/${rp}/contents/${pt}`;
       const put=async sch=>{
         const gr=await fetch(api,{headers:{Authorization:`${sch} ${tk}`,Accept:'application/vnd.github+json'}});
@@ -573,9 +1302,9 @@
       };
       try{
         let r=await put('Bearer');if(!r.ok&&r.st===401)r=await put('token');
-        if(r.ok){st.className='p-3 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';st.textContent=`✅ GitHubへの反映完了！30〜60秒後に再読み込みして ${VER} をご確認ください。`;toast('GitHubへ反映しました！');}
-        else{st.className='p-3 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';st.textContent=`❌ GitHubエラー (${r.st}): ${r.m}`;}
-      }catch(e){st.className='p-3 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';st.textContent='❌ 通信エラー: '+e.message;}
+        if(r.ok){st.className='text-[11px] font-bold px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';st.textContent=`✅ 反映完了(${VER})！30〜60秒後に再読込`;toast('GitHubへ反映しました！');}
+        else{st.className='text-[11px] font-bold px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200';st.textContent=`❌ エラー(${r.st}): ${r.m}`;}
+      }catch(e){st.className='text-[11px] font-bold px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200';st.textContent='❌ 通信エラー: '+e.message;}
       finally{if(btn)btn.disabled=false;}
     };
 
@@ -583,9 +1312,36 @@
       if(syncing)return;syncing=true;
       const sp=$('sync-spin'),lb=$('sync-lbl');if(sp)sp.classList.add('animate-spin');if(lb)lb.textContent='同期中';
       try{
-        const res=await Promise.all(['日別目標','体重・体調ログ','トレーニング記録','食事ログ','目標','設定'].map(fetchSheet));
-        let cnt=0;if(applyDaily(res[0]))cnt++;if(applyBody(res[1]))cnt++;if(applyTrain(res[2]))cnt++;if(applyMeals(res[3]))cnt++;if(applyGoal(res[4]))cnt++;if(applyCfg(res[5]))cnt++;
-        S.syncInfo=`${cnt}/6タブ(${res.map(r=>r.length).join(',')})`;save();render();
+        const core=await Promise.all(['日別目標','体重・体調ログ','トレーニング記録','食事ログ','目標','設定'].map(fetchSheet));
+        let cnt=0;
+        if(applyDaily(core[0]))cnt++;
+        if(applyBody(core[1]))cnt++;
+        if(applyTrain(core[2]))cnt++;
+        if(applyMeals(core[3]))cnt++;
+        if(applyGoal(core[4]))cnt++;
+        if(applyCfg(core[5]))cnt++;
+
+        const rejectSigs=new Set(core.map(sheetSig).filter(Boolean));
+        const cm=+todayISO().slice(5,7);
+        const candidates=[
+          S.cfg.planSheet,
+          '今月のトレーニング予定','今月のトレーニング予定 ',' 今月のトレーニング予定',
+          'トレーニング予定','今月のトレーニングメニュー','トレーニングメニュー',
+          `${cm}月のトレーニング予定`,`${cm}月トレーニング予定`,
+          '今月のトレーニング','今月の予定','週間トレーニング予定','週間メニュー','トレーニング計画','練習予定'
+        ].filter((v,i,a)=>v&&a.indexOf(v)===i);
+
+        let planCount=0;
+        S.planMeta={sheet:'',count:0};
+        const planRes=await Promise.all(candidates.map(fetchSheet));
+        for(let i=0;i<candidates.length;i++){
+          const c=applyPlan(planRes[i],candidates[i],rejectSigs);
+          if(c>0){planCount=c;cnt++;break;}
+        }
+        if(!planCount){S.planByDate={};S.planByDay={};}
+
+        S.syncInfo=`${cnt}/7タブ | 目標=${S.goalDiag||'未取得'} | 予定=${S.planMeta.sheet?`${S.planMeta.sheet}(${S.planMeta.count}件)`:'未検出'}`;
+        save();render();
         if(lb)lb.textContent=cnt?'同期済':'再同期';
         if(!silent)toast(cnt?`スプレッドシート同期完了（${cnt}タブ）`:'シート取得失敗（通信・公開設定確認）',!cnt);
       }catch(e){if(lb)lb.textContent='同期';if(!silent)toast('同期エラー',true);}
@@ -594,12 +1350,15 @@
 
     // Public API
     window.FF={
-      tab:t=>{S.tab=t;render();try{scrollTo({top:0,behavior:'smooth'});}catch(e){}},
-      moveDate:d=>{const[y,m,day]=S.date.split('-').map(Number),dt=new Date(Date.UTC(y,m-1,day+d));S.date=dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0');save();render();},
-      setDate:v=>{if(v){S.date=v;save();render();}},
-      today:()=>{S.date=todayISO();save();render();},
+      tab:t=>switchTabAnimated(t),
+      moveDate:d=>{S.date=addDays(S.date,d);S.weekOffset=0;save();render();},
+      setDate:v=>{if(v){S.date=v;S.weekOffset=0;save();render();}},
+      today:()=>{S.date=todayISO();S.weekOffset=0;save();render();},
+      moveWeek:d=>animateWeekSlide(d),
+      resetWeek:()=>{if(S.weekOffset===0)return;animateWeekSlide(S.weekOffset>0?-1:1,0);},
+      setPlanSheet:()=>{const v=($('custom-plan-sheet')?.value||'').trim();if(!v)return;S.cfg.planSheet=v;save();sync(false);},
       sync,openMeal,closeM:closeModal,askDel,
-      diag:()=>{const b=$('diag-banner');if(b.style.display==='block'){b.style.display='none';return;}$('diag-text').textContent=`${VER} | 日付=${S.date} | 同期=${S.syncInfo} | HTML長=${document.documentElement.outerHTML.length} | Err=${errs.join('/')||'なし'}`;b.style.display='block';},
+      diag:()=>{const b=$('diag-banner');if(b.style.display==='block'){b.style.display='none';return;}$('diag-text').textContent=`${VER} | 日付=${S.date} | 同期=${S.syncInfo} | Err=${errs.join('/')||'なし'}`;b.style.display='block';try{scrollTo({top:0,behavior:'smooth'});}catch(e){}},
       setCSlot:sl=>{if(pendingAdd)pendingAdd.slot=sl;document.querySelectorAll('.cs-btn').forEach(b=>b.className='cs-btn py-1.5 rounded-xl text-[11px] font-extrabold '+(b.dataset.cs===sl?'bg-teal-600 text-white':'bg-slate-100 text-slate-700'));},
       askAdd:i=>{const it=staplesCache[i];if(it)showConfirmAdd({slot:S.mSlot||it.slot||'breakfast',name:it.name,kcal:it.kcal,p:it.p,f:it.f,c:it.c});},
       doAdd:async()=>{
