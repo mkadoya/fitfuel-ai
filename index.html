@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <title>FitFuel AI v3.9</title>
+  <title>FitFuel AI v4.1</title>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0d9488" />
@@ -17,7 +17,7 @@
     .ring-circle{transition:stroke-dashoffset .6s cubic-bezier(.22,1,.36,1),stroke .3s;transform:rotate(-90deg);transform-origin:50% 50%}
     .inp{width:100%;padding:.55rem .8rem;border-radius:.75rem;background:#f8fafc;border:1px solid #e2e8f0;font-size:.875rem;font-weight:700}
     .sec-hd{display:flex;align-items:center;gap:.45rem;font-size:.72rem;font-weight:800;letter-spacing:.04em;color:#64748b;padding:0 .25rem}
-    .swipe-viewport{width:100%;overflow:hidden;position:relative}
+    .swipe-viewport{width:100%;overflow:hidden;position:relative;touch-action:pan-y}
     .tab-track{display:flex;align-items:flex-start;width:200%;will-change:transform}
     .tab-pane{width:50%;flex-shrink:0;box-sizing:border-box}
     .tab-pane-inactive{max-height:100vh;overflow:hidden}
@@ -35,7 +35,7 @@
           </div>
           <span class="font-extrabold text-sm sm:text-base tracking-tight">FitFuel <span class="bg-gradient-to-r from-teal-600 to-emerald-500 bg-clip-text text-transparent">AI</span></span>
         </button>
-        <button type="button" id="ver-badge" onclick="FF.diag()" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200" title="診断・アプリ更新">v3.9</button>
+        <button type="button" id="ver-badge" onclick="FF.diag()" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200" title="診断・アプリ更新">v4.1</button>
       </div>
       <div class="flex items-center gap-0.5 bg-slate-100 px-1 py-1 rounded-full border border-slate-200/80">
         <button type="button" onclick="FF.moveDate(-1)" class="p-1 rounded-full hover:bg-white text-slate-600" aria-label="前日">‹</button>
@@ -49,9 +49,9 @@
           <span class="hidden sm:inline" id="sync-lbl">同期</span>
         </button>
         <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-          <button type="button" onclick="FF.tab('nutrition')" data-nav="nutrition" class="nav-btn px-3 py-1 rounded-lg text-xs font-bold transition text-slate-500 hover:text-slate-800">食事</button>
+          <button type="button" onclick="FF.tab('nutrition')" data-nav="nutrition" class="nav-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800">食事</button>
           <button type="button" onclick="FF.openMeal()" class="px-3 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white">＋ 食事記録</button>
-          <button type="button" onclick="FF.tab('training')" data-nav="training" class="nav-btn px-3 py-1 rounded-lg text-xs font-bold transition bg-white text-teal-700 shadow-2xs">トレーニング</button>
+          <button type="button" onclick="FF.tab('training')" data-nav="training" class="nav-btn px-3 py-1 rounded-lg text-xs font-bold bg-white text-teal-700 shadow-2xs">トレーニング</button>
         </nav>
       </div>
     </div>
@@ -63,7 +63,7 @@
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <button type="button" id="btn-self-dep" onclick="FF.deploySelf()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold" disabled="">
-        ☁️ 最新画面(v3.9)をGitHubへ反映
+        ☁️ 最新画面(v4.1)をGitHubへ反映
       </button>
       <button type="button" id="btn-gas-test" onclick="FF.testGas()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold">
         🧪 シート書込テスト
@@ -72,7 +72,7 @@
     </div>
   </div>
 <nav id="app-mnav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200 h-16 px-4 flex items-center justify-around shadow-[0_-4px_20px_-6px_rgba(15,23,42,.08)]">
-    <button type="button" onclick="FF.tab('nutrition')" data-mnav="nutrition" class="mnav-btn flex flex-col items-center justify-center gap-0.5 font-bold text-[11px] w-24 transition text-slate-400">
+    <button type="button" onclick="FF.tab('nutrition')" data-mnav="nutrition" class="mnav-btn flex flex-col items-center justify-center gap-0.5 font-bold text-[11px] w-24 text-slate-400">
       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>
       <span>食事</span>
     </button>
@@ -82,7 +82,7 @@
       </button>
       <span class="text-[10px] font-extrabold bg-gradient-to-r from-teal-700 to-emerald-600 bg-clip-text text-transparent mt-1">食事記録</span>
     </div>
-    <button type="button" onclick="FF.tab('training')" data-mnav="training" class="mnav-btn flex flex-col items-center justify-center gap-0.5 font-bold text-[11px] w-24 transition text-teal-600">
+    <button type="button" onclick="FF.tab('training')" data-mnav="training" class="mnav-btn flex flex-col items-center justify-center gap-0.5 font-bold text-[11px] w-24 text-teal-600">
       <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
       <span>トレーニング</span>
     </button>
@@ -92,31 +92,31 @@
   <div id="modal-root"></div>
   <script id="app-script">
   (() => {
-    const VER = 'v3.9';
+    const VER = 'v4.1';
     const SID = '1HQkSHlGv6MoO7E4oE3slLMJGNKF70QYYEkuyKGLBJyU';
     const KEY = 'fitfuel_v24';
     const SLOTS = [
-      { k: 'breakfast', l: '朝食', e: '🌅', bg: 'bg-amber-50' },
-      { k: 'lunch',     l: '昼食', e: '☀️', bg: 'bg-orange-50' },
-      { k: 'dinner',    l: '夕食', e: '🌙', bg: 'bg-indigo-50' },
-      { k: 'snack',     l: '間食', e: '☕', bg: 'bg-emerald-50' }
+      { k: 'breakfast', l: '朝食', e: '🌅', bg: 'bg-amber-50', pill: 'bg-amber-50 text-amber-800 border-amber-200' },
+      { k: 'lunch',     l: '昼食', e: '☀️', bg: 'bg-orange-50', pill: 'bg-orange-50 text-orange-800 border-orange-200' },
+      { k: 'dinner',    l: '夕食', e: '🌙', bg: 'bg-indigo-50', pill: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+      { k: 'snack',     l: '間食', e: '☕', bg: 'bg-emerald-50', pill: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
     ];
     const BUILTIN_STAPLES = [
-      { name: 'プロテイン（水割り・1杯）', kcal: 118, p: 24.0, f: 1.5, c: 2.5, cat: 'プロテイン' },
-      { name: '白米（普通盛り 180g）', kcal: 281, p: 4.5, f: 0.5, c: 66.8, cat: '主食' },
-      { name: '白米（大盛り 250g）', kcal: 390, p: 6.3, f: 0.8, c: 92.8, cat: '主食' },
-      { name: 'オートミール（40g）', kcal: 140, p: 5.5, f: 2.3, c: 27.6, cat: '主食' },
-      { name: '納豆（1パック）', kcal: 95, p: 8.3, f: 5.0, c: 6.0, cat: 'おかず' },
-      { name: 'ゆで卵（1個）', kcal: 76, p: 6.2, f: 5.2, c: 0.2, cat: 'おかず' },
-      { name: 'サラダチキン（1パック）', kcal: 115, p: 24.5, f: 1.2, c: 0.8, cat: 'おかず' },
-      { name: '鶏むね肉のグリル（150g）', kcal: 162, p: 33.5, f: 2.3, c: 0.0, cat: 'おかず' },
-      { name: '焼き鮭（1切れ）', kcal: 148, p: 18.0, f: 7.5, c: 0.1, cat: 'おかず' },
-      { name: 'オイコス ヨーグルト（プレーン無糖）', kcal: 71, p: 12.0, f: 0.0, c: 5.2, cat: '間食' },
-      { name: 'バナナ（1本）', kcal: 93, p: 1.1, f: 0.2, c: 24.1, cat: '間食' },
-      { name: 'おにぎり（鮭）', kcal: 185, p: 5.2, f: 1.8, c: 37.5, cat: '主食' },
-      { name: 'おにぎり（ツナマヨ）', kcal: 235, p: 5.0, f: 7.8, c: 36.2, cat: '主食' },
-      { name: '味噌汁（具だくさん）', kcal: 65, p: 4.2, f: 1.8, c: 8.0, cat: '汁物' },
-      { name: 'ブラックコーヒー', kcal: 5, p: 0.2, f: 0.0, c: 0.9, cat: '飲物' }
+      { name: 'プロテイン（水割り・1杯）', kcal: 118, p: 24.0, f: 1.5, c: 2.5, slot: 'snack' },
+      { name: '白米（普通盛り 180g）', kcal: 281, p: 4.5, f: 0.5, c: 66.8, slot: 'lunch' },
+      { name: '白米（大盛り 250g）', kcal: 390, p: 6.3, f: 0.8, c: 92.8, slot: 'lunch' },
+      { name: 'オートミール（40g）', kcal: 140, p: 5.5, f: 2.3, c: 27.6, slot: 'breakfast' },
+      { name: '納豆（1パック）', kcal: 95, p: 8.3, f: 5.0, c: 6.0, slot: 'breakfast' },
+      { name: 'ゆで卵（1個）', kcal: 76, p: 6.2, f: 5.2, c: 0.2, slot: 'breakfast' },
+      { name: 'サラダチキン（1パック）', kcal: 115, p: 24.5, f: 1.2, c: 0.8, slot: 'lunch' },
+      { name: '鶏むね肉のグリル（150g）', kcal: 162, p: 33.5, f: 2.3, c: 0.0, slot: 'dinner' },
+      { name: '焼き鮭（1切れ）', kcal: 148, p: 18.0, f: 7.5, c: 0.1, slot: 'dinner' },
+      { name: 'オイコス ヨーグルト（プレーン無糖）', kcal: 71, p: 12.0, f: 0.0, c: 5.2, slot: 'snack' },
+      { name: 'バナナ（1本）', kcal: 93, p: 1.1, f: 0.2, c: 24.1, slot: 'breakfast' },
+      { name: 'おにぎり（鮭）', kcal: 185, p: 5.2, f: 1.8, c: 37.5, slot: 'lunch' },
+      { name: 'おにぎり（ツナマヨ）', kcal: 235, p: 5.0, f: 7.8, c: 36.2, slot: 'lunch' },
+      { name: '味噌汁（具だくさん）', kcal: 65, p: 4.2, f: 1.8, c: 8.0, slot: 'breakfast' },
+      { name: 'ブラックコーヒー', kcal: 5, p: 0.2, f: 0.0, c: 0.9, slot: 'snack' }
     ];
     const DOW = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -301,6 +301,9 @@
           };
           S.date = getTodayISO();
           S.weekOffset = 0;
+          if (/^(目標大会名|大会名|項目名|設定値)$/.test(String(S.goal.raceName || '').trim())) {
+            S.goal.raceName = d.goal.raceName;
+          }
           sanitizeCfg();
         }
       } catch (e) {
@@ -344,6 +347,7 @@
       if (cur.length || row.length) { row.push(cur); rows.push(row); }
       return rows;
     }
+
     function fetchSheetCsv(name, hdr) {
       const hp = hdr !== undefined ? `&headers=${hdr}` : '';
       const u = `https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:csv${hp}&sheet=${encodeURIComponent(name)}&_ts=${Date.now()}`;
@@ -397,7 +401,6 @@
     }
 
     async function fetchCfgSheet() {
-      // Pass headers=1 so Google GVIZ never merges ghOwner/ghRepo/ghToken into row 0
       const csvRows = await fetchSheetCsv('設定', 1);
       if (csvRows.length) {
         applyCfg(csvRows);
@@ -409,7 +412,6 @@
         const csv0 = await fetchSheetCsv('設定', 0);
         if (csv0.length) applyCfg(csv0);
       }
-      // Fallback: if gasUrl is known, read exact unmangled settings rows from GAS doGet
       if (!S.cfg.token && S.cfg.gasUrl && !/\/dev$/.test(S.cfg.gasUrl)) {
         try {
           const r = await fetch(`${S.cfg.gasUrl}${S.cfg.gasUrl.includes('?') ? '&' : '?'}_ts=${Date.now()}`);
@@ -419,6 +421,21 @@
       }
       sanitizeCfg();
       return csvRows.length ? csvRows : sr1;
+    }
+
+    async function fetchGoalSheet() {
+      const csvRows = await fetchSheetCsv('目標', 1);
+      if (csvRows.length >= 2) return csvRows;
+      const gvizRows = await fetchSheet('目標', 1);
+      if (gvizRows.length) return gvizRows;
+      if (S.cfg.gasUrl && !/\/dev$/.test(S.cfg.gasUrl)) {
+        try {
+          const r = await fetch(`${S.cfg.gasUrl}${S.cfg.gasUrl.includes('?') ? '&' : '?'}_ts=${Date.now()}`);
+          const j = await r.json();
+          if (j && Array.isArray(j.goals) && j.goals.length) return j.goals;
+        } catch (e) {}
+      }
+      return [];
     }
 
     function sheetSig(rows) {
@@ -548,32 +565,33 @@
       const today = getTodayISO();
       const races = [];
       let pendingRace = null;
+      const isLabelText = s => /^(項目キー|項目名|設定値|目標大会名|大会名|レース名|大会目標タイム|目標タイム|目標体重|目標体脂肪率)$/.test(String(s || '').trim());
 
       rows.forEach(r => {
         const c0 = cellStr(r[0]), c1 = cellStr(r[1]), c2 = cellStr(r[2]), c3 = cellStr(r[3]), c4 = cellStr(r[4]);
         const rowTxt = `${c0} ${c1}`;
         if (!rowTxt.trim() || /^(項目キー|項目名|キー)$/.test(c0)) return;
 
-        // 6-col key format: [key, label, value, date/deadline, memo]
-        const val = c2 !== '' ? c2 : c1;
-        const dt = parseDateISO(c3) || parseDateISO(c2) || parseDateISO(c4);
+        const isKeyed = /^(raceName|raceDate|targetTime|targetWeight|targetBodyFat)$/i.test(c0) || (r.length >= 3 && isLabelText(c1));
+        const val = isKeyed ? c2 : (c2 !== '' ? c2 : c1);
+        const dt = parseDateISO(r[3]) || parseDateISO(r[2]) || parseDateISO(r[4]);
 
-        if (/^raceName$|目標大会|大会名|レース名/i.test(rowTxt) && !/タイム|開催日|日付/.test(rowTxt)) {
+        if (/^raceName$/i.test(c0) || (/目標大会|大会名|レース名/.test(rowTxt) && !/タイム|開催日|日付/.test(rowTxt))) {
           const isDone = /完了|済|終了/.test(`${c2} ${c3} ${c4}`);
-          if (val && !/^(項目|設定値|大会名)$/.test(val)) {
+          if (val && !isLabelText(val)) {
             pendingRace = { name: val, date: dt || '', time: '', desc: c4 || '', done: isDone };
             races.push(pendingRace);
             hit = true;
           }
-        } else if (/^raceDate$|開催日|大会日/i.test(rowTxt)) {
+        } else if (/^raceDate$/i.test(c0) || /開催日|大会日/.test(rowTxt)) {
           const rd = parseDateISO(val) || dt;
           if (rd) {
             if (pendingRace && !pendingRace.date) pendingRace.date = rd;
             else S.goal.raceDate = rd;
             hit = true;
           }
-        } else if (/^targetTime$|大会目標タイム|目標タイム/i.test(rowTxt)) {
-          if (val && /[:：\d]/.test(val)) {
+        } else if (/^targetTime$/i.test(c0) || /大会目標タイム|目標タイム/.test(rowTxt)) {
+          if (val && !isLabelText(val) && /[:：\d]/.test(val)) {
             if (pendingRace && !pendingRace.time) {
               pendingRace.time = val;
               if (!pendingRace.date && dt) pendingRace.date = dt;
@@ -582,24 +600,23 @@
             }
             hit = true;
           }
-        } else if (/^targetWeight$|目標体重/i.test(rowTxt)) {
-          const n = cellNum(c2 !== '' ? r[2] : r[1]);
+        } else if (/^targetWeight$/i.test(c0) || /目標体重/.test(rowTxt)) {
+          const n = cellNum(isKeyed ? r[2] : (c2 !== '' ? r[2] : r[1]));
           if (isFinite(n) && n > 30 && n < 150) { S.goal.targetWeight = Math.round(n * 10) / 10; hit = true; }
           if (dt) S.goal.deadline = dt;
-        } else if (/^targetBodyFat$|目標体脂肪/i.test(rowTxt)) {
-          const n = cellNum(c2 !== '' ? r[2] : r[1]);
+        } else if (/^targetBodyFat$/i.test(c0) || /目標体脂肪/.test(rowTxt)) {
+          const n = cellNum(isKeyed ? r[2] : (c2 !== '' ? r[2] : r[1]));
           if (isFinite(n) && n > 3 && n < 50) { S.goal.targetFat = Math.round(n * 10) / 10; hit = true; }
           if (dt && !S.goal.deadline) S.goal.deadline = dt;
         } else if (/達成期限|体重期限|期限/.test(rowTxt)) {
           const dl = parseDateISO(val) || dt;
           if (dl) { S.goal.deadline = dl; hit = true; }
         } else if (/マラソン|駅伝|トライアスロン|レース|ハーフ|10km|フル/.test(c0 + c1 + c2)) {
-          // Table row listing a race directly
-          const name = /マラソン|駅伝|トライアスロン|レース/.test(c1) ? c1 : (/マラソン|駅伝|トライアスロン|レース/.test(c2) ? c2 : c0);
+          const name = /マラソン|駅伝|トライアスロン|レース/.test(c2) ? c2 : (/マラソン|駅伝|トライアスロン|レース/.test(c1) ? c1 : c0);
           const timeM = [c1, c2, c3, c4].find(x => /^\d{1,2}:\d{2}(:\d{2})?$/.test(x));
           const rDate = [r[0], r[1], r[2], r[3], r[4]].map(x => parseDateISO(x)).find(Boolean) || '';
           const isDone = /完了|済|終了/.test(`${c0} ${c1} ${c2} ${c3} ${c4}`);
-          if (name) {
+          if (name && !isLabelText(name)) {
             races.push({ name, date: rDate, time: timeM || '', desc: c4 || '', done: isDone });
             hit = true;
           }
@@ -607,12 +624,11 @@
       });
 
       if (races.length) {
-        // Prioritize upcoming & not-done races (closest upcoming first), fallback to latest listed
         const upcoming = races.filter(rc => !rc.done && (!rc.date || rc.date >= today));
-        let chosen = upcoming.length
+        const chosen = upcoming.length
           ? upcoming.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))[0]
           : races[races.length - 1];
-        if (chosen) {
+        if (chosen && !isLabelText(chosen.name)) {
           S.goal.raceName = chosen.name;
           if (chosen.date) S.goal.raceDate = chosen.date;
           if (chosen.time) S.goal.raceTime = chosen.time;
@@ -632,7 +648,6 @@
         const kLow = k.toLowerCase();
         const label = cells[1] || '';
 
-        // Always scan every cell for GAS URL or GitHub token substring safely
         for (let i = 0; i < cells.length; i++) {
           const g = extractGasUrl(cells[i]);
           if (g) { S.cfg.gasUrl = g; hit = true; }
@@ -640,10 +655,7 @@
           if (tk) { S.cfg.token = tk; hit = true; }
         }
 
-        // Skip header rows (including merged header rows containing spaces or 設定キー)
         if (!k || /設定キー|設定名/.test(k) || /^key$/i.test(k) || /\s/.test(k)) return;
-
-        // In 3+ column tables (A=key, B=Japanese label, C=value), only use col C; never fall back to Japanese label
         const val = cells.length >= 3 ? cells[2] : (cells[1] || '');
 
         if (/gasurl/i.test(kLow) || /gas|ウェブアプリ/i.test(label)) {
@@ -687,7 +699,6 @@
       const refYear = Number(S.date.slice(0, 4)) || Number(getTodayISO().slice(0, 4));
       let count = 0;
 
-      // Detect column indices from header if present
       const hdr = rows[0].map(cellStr);
       let iDate = 0, iTitle = -1, iTarget = -1, iMemo = -1, iType = -1;
       const hasHdr = hdr.some(h => /日付|曜日|メニュー|内容|距離|ペース|メモ|狙い|種別/.test(h));
@@ -717,7 +728,6 @@
           title = (iTitle >= 0 ? cellStr(row[iTitle]) : '') || (iType >= 0 ? cellStr(row[iType]) : '');
           target = iTarget >= 0 ? cellStr(row[iTarget]) : '';
           memo = iMemo >= 0 ? cellStr(row[iMemo]) : '';
-          // Gather any extra non-empty trailing cols into memo if memo empty
           if (!memo) {
             for (let c = 0; c < row.length; c++) {
               if (c !== iDate && c !== iTitle && c !== iTarget && c !== iType) {
@@ -727,7 +737,6 @@
             }
           }
         } else {
-          // Positional fallback: [date, title/type, target, memo]
           const cols = row.slice(1).map(cellStr);
           if (cols.length >= 4 && cols[0].length <= 6 && !/km|分|休養/.test(cols[0])) {
             title = cols[1] || cols[0];
@@ -762,855 +771,844 @@
     }
 
     // =========================================================================
-    // COMPUTED NUTRITION & BODY METRICS
+    // DOMAIN CALCULATIONS (NUTRITION / BODY / SCHEDULE / ADVICE)
     // =========================================================================
-    function getLatestBody(upToDate) {
-      const target = upToDate || S.date;
-      const list = S.body.filter(b => b.date <= target);
-      const exact = list.length && list[list.length - 1].date === target ? list[list.length - 1] : null;
-      const latest = list.length ? list[list.length - 1] : (S.body.length ? S.body[S.body.length - 1] : null);
-      const lastFat = [...list].reverse().find(b => b.fat !== null) || [...S.body].reverse().find(b => b.fat !== null);
-      const lastMuscle = [...list].reverse().find(b => b.muscle !== null) || [...S.body].reverse().find(b => b.muscle !== null);
-      return {
-        exact,
-        latest,
-        date: latest ? latest.date : '',
-        weight: latest ? latest.weight : null,
-        fat: exact && exact.fat !== null ? exact.fat : (lastFat ? lastFat.fat : null),
-        fatIsFallback: !(exact && exact.fat !== null) && !!lastFat,
-        muscle: exact && exact.muscle !== null ? exact.muscle : (lastMuscle ? lastMuscle.muscle : null),
-        memo: latest ? latest.memo : ''
-      };
+    function getBodySnapshot(iso) {
+      if (!S.body.length) return { date: '', weight: null, fat: null, muscle: null, bmr: null, memo: '', fatDate: '', muscleDate: '' };
+      const upTo = S.body.filter(b => b.date <= iso);
+      const pool = upTo.length ? upTo : S.body;
+      const latest = pool[pool.length - 1];
+      let fat = latest.fat, fatDate = latest.date;
+      let muscle = latest.muscle, muscleDate = latest.date;
+      let bmr = latest.bmr;
+      for (let i = pool.length - 1; i >= 0; i--) {
+        if (fat === null && pool[i].fat !== null) { fat = pool[i].fat; fatDate = pool[i].date; }
+        if (muscle === null && pool[i].muscle !== null) { muscle = pool[i].muscle; muscleDate = pool[i].date; }
+        if (bmr === null && pool[i].bmr !== null) { bmr = pool[i].bmr; }
+        if (fat !== null && muscle !== null && bmr !== null) break;
+      }
+      return { ...latest, fat, fatDate, muscle, muscleDate, bmr };
     }
 
     function getDayTarget(iso) {
-      if (S.daily[iso]) return { ...S.daily[iso], auto: true };
-      const b = getLatestBody(iso);
-      const w = b.weight || 66;
+      if (S.daily[iso]) return { ...S.daily[iso], auto: false };
+      const b = getBodySnapshot(iso);
+      const w = b.weight || 67.0;
       const h = S.cfg.height || 170;
-      const age = Math.max(18, Number(iso.slice(0, 4)) - Number((S.cfg.birthdate || '1990-01-11').slice(0, 4)));
-      const bmr = 10 * w + 6.25 * h - 5 * age + 5;
+      const age = Math.max(20, Number(iso.slice(0, 4)) - Number((S.cfg.birthdate || '1990-01-11').slice(0, 4)));
+      const bmr = b.bmr || Math.round(10 * w + 6.25 * h - 5 * age + 5);
+      const neat = Math.round(bmr * 0.30);
       const dayTrain = S.train.filter(t => t.date === iso);
-      const runKcal = dayTrain.reduce((a, t) => a + (t.kcal || 0), 0);
-      const base = Math.round(bmr * 1.32 + (runKcal > 0 ? runKcal * 0.85 : 150) - 250);
-      const kcal = Math.max(1650, Math.min(3600, base));
+      const dayBurn = dayTrain.reduce((a, t) => a + (t.kcal || 0), 0);
+      const avgBurn = S.train.length ? Math.round(S.train.slice(0, 14).reduce((a, t) => a + (t.kcal || 0), 0) / 14) : 200;
+      const exercise = dayBurn > 0 ? dayBurn : avgBurn;
+      const diffW = w - (S.goal.targetWeight || 66.0);
+      const daysLeft = Math.max(14, diffDays(iso, S.goal.deadline || '2026-12-31'));
+      const adj = diffW > 0.2 ? -Math.min(400, Math.round((diffW * 7200) / daysLeft)) : 0;
+      const kcal = Math.max(1500, Math.round(bmr + neat + exercise + adj));
       const p = Math.round(w * 1.9);
       const f = Math.round((kcal * 0.22) / 9);
       const c = Math.max(100, Math.round((kcal - p * 4 - f * 9) / 4));
-      return { kcal, p, f, c, auto: false };
-    }
-
-    function getDayMeals(iso) {
-      return S.meals[iso] || [];
+      return { kcal, p, f, c, auto: true };
     }
 
     function sumMeals(list) {
-      return list.reduce((a, m) => ({
-        kcal: a.kcal + (m.kcal || 0),
-        p: Math.round((a.p + (m.p || 0)) * 10) / 10,
-        f: Math.round((a.f + (m.f || 0)) * 10) / 10,
-        c: Math.round((a.c + (m.c || 0)) * 10) / 10
+      return (list || []).reduce((a, m) => ({
+        kcal: a.kcal + (Number(m.kcal) || 0),
+        p: Math.round((a.p + (Number(m.p) || 0)) * 10) / 10,
+        f: Math.round((a.f + (Number(m.f) || 0)) * 10) / 10,
+        c: Math.round((a.c + (Number(m.c) || 0)) * 10) / 10
       }), { kcal: 0, p: 0, f: 0, c: 0 });
     }
 
     function calcHealthScore(tot, tgt) {
       if (!tot.kcal) return null;
-      const ratio = (v, t) => (t > 0 ? v / t : 1);
-      const pen = (r, tol) => Math.max(0, Math.abs(r - 1) - tol);
-      let s = 100;
-      s -= pen(ratio(tot.kcal, tgt.kcal), 0.08) * 55;
-      s -= pen(ratio(tot.p, tgt.p), 0.12) * 40;
-      s -= Math.max(0, ratio(tot.f, tgt.f) - 1.1) * 45;
-      s -= pen(ratio(tot.c, tgt.c), 0.15) * 30;
-      return Math.max(30, Math.min(100, Math.round(s)));
+      const err = (v, t) => t > 0 ? Math.abs(v - t) / t : 0;
+      const pen = err(tot.kcal, tgt.kcal) * 40 + err(tot.p, tgt.p) * 25 + err(tot.f, tgt.f) * 20 + err(tot.c, tgt.c) * 15;
+      return Math.max(30, Math.min(100, Math.round(100 - pen)));
     }
 
-    function getDaySched(iso) {
+    function getSchedForDate(iso) {
       if (S.sched[iso] && S.sched[iso].length) return S.sched[iso];
-      const d = getDow(iso);
-      if (S.schedDow[d] && S.schedDow[d].length) return S.schedDow[d];
+      const dow = getDow(iso);
+      if (S.schedDow[dow] && S.schedDow[dow].length) return S.schedDow[dow];
       return [];
     }
 
+    function getTrainForDate(iso) {
+      return S.train.filter(t => t.date === iso);
+    }
+
     function extractPlannedKm(item) {
+      if (!item) return 0;
       const txt = `${item.title || ''} ${item.target || ''}`;
-      if (/休養|オフ|レスト|完全休養/.test(txt) && !/\d+\s*km/i.test(txt)) return 0;
-      // Match range like 16~18km or 16〜18km or 16-18km
-      let m = txt.match(/計?\s*(\d+(?:\.\d+)?)\s*[〜~～\-]\s*(\d+(?:\.\d+)?)\s*km/i);
-      if (m) return (parseFloat(m[1]) + parseFloat(m[2])) / 2;
-      // Match single value like 10km or 計10km
-      m = txt.match(/計?\s*(\d+(?:\.\d+)?)\s*km/i);
-      if (m) return parseFloat(m[1]);
-      if (/ハーフ/.test(txt)) return 21.1;
-      if (/フルマラソン|フル\b/.test(txt)) return 42.2;
+      if (/休養|オフ|レスト|休足|ランオフ/.test(item.title || '')) return 0;
+      // Prefer "計X~Ykm" or "計Xkm" when present
+      const totalM = txt.match(/計\s*(\d+(?:\.\d+)?)(?:\s*[〜~～\-]\s*(\d+(?:\.\d+)?))?\s*km/i);
+      if (totalM) {
+        const a = parseFloat(totalM[1]), b = totalM[2] ? parseFloat(totalM[2]) : a;
+        return Math.round(((a + b) / 2) * 10) / 10;
+      }
+      const rangeM = txt.match(/(\d+(?:\.\d+)?)\s*[〜~～\-]\s*(\d+(?:\.\d+)?)\s*km/i);
+      if (rangeM) {
+        return Math.round(((parseFloat(rangeM[1]) + parseFloat(rangeM[2])) / 2) * 10) / 10;
+      }
+      const singleM = txt.match(/(\d+(?:\.\d+)?)\s*km/i);
+      if (singleM) return parseFloat(singleM[1]);
       return 0;
     }
 
-    // Simple 3-state color rule: Long (>=15km or long/marathon) = amber, Rest = gray, Normal = teal
-    function classifyRunStyle(item, actualDist) {
-      const title = item ? (item.title || '') : '';
-      const target = item ? (item.target || '') : '';
-      const txt = `${title} ${target}`;
-      const km = Math.max(item ? extractPlannedKm(item) : 0, actualDist || 0);
-      const isRest = item && /休養|オフ|レスト|完全休養/.test(title) && km === 0 && !(actualDist > 0);
-      if (isRest) {
-        return { kind: 'rest', bar: 'bg-slate-300', pill: 'bg-slate-100 text-slate-600 border-slate-200', icon: '🛌' };
-      }
-      if (km >= 15 || /ロング|LSD|マラソン|ハーフ|30km|25km|20km/i.test(txt)) {
-        return { kind: 'long', bar: 'bg-amber-400', pill: 'bg-amber-50 text-amber-800 border-amber-200', icon: '🔥' };
-      }
-      return { kind: 'normal', bar: 'bg-teal-500', pill: 'bg-teal-50 text-teal-800 border-teal-200', icon: '🏃' };
+    // Simple 3-tier color rule: long (>=15km or long-run keywords) = amber, rest = slate, normal = teal
+    function classifySched(item) {
+      const title = String((item && item.title) || '');
+      const target = String((item && item.target) || '');
+      if (/休養|オフ|レスト|休足|ランオフ/i.test(title)) return 'rest';
+      const km = extractPlannedKm(item);
+      if (km >= 15 || /ロング|距離走|ハーフ|フル|マラソン|LSD/i.test(title) || /20km|25km|30km|42\.195/i.test(target)) return 'long';
+      return 'normal';
     }
 
-    // =========================================================================
-    // PERSONALIZED ADVICE (AOI & TAKERU - ACTIONABLE, CONCISE NUMBERS)
-    // =========================================================================
-    function buildAoiAdvice(tot, tgt, body) {
+    function buildAoiAdvice(tot, tgt, body, raceDays, dayTrain) {
       const rem = tgt.kcal - tot.kcal;
-      const daysToRace = S.goal.raceDate ? diffDays(S.date, S.goal.raceDate) : 999;
-      const parts = [];
-
+      const lines = [];
       if (tot.kcal === 0) {
-        parts.push(`おはようございます！今日の目標は ${tgt.kcal.toLocaleString()}kcal に設定されています✨`);
-        if (daysToRace >= 0 && daysToRace <= 7) {
-          parts.push(`${S.goal.raceName}まであと${daysToRace}日の大切な調整期ですね。脂質を控えめにしつつ、主食の白米やうどんなどで炭水化物をこまめに補給してグリコーゲンを蓄えていきましょう！`);
+        lines.push(`おはようございます！今日の目標は ${tgt.kcal.toLocaleString()}kcal に設定されています✨`);
+        if (raceDays >= 0 && raceDays <= 7) {
+          lines.push(`${S.goal.raceName}まであと${raceDays}日の大切な調整期ですね。脂質を控えめにしつつ、白米やうどんなど消化の良い炭水化物をこまめに補給してエネルギーを蓄えていきましょう！`);
+        } else if (dayTrain.length) {
+          lines.push(`今日はしっかり走れていますね！運動後は筋肉の修復とリカバリーを早めるため、タンパク質と炭水化物をバランスよく摂るのがおすすめです。`);
         } else {
-          parts.push('朝食からタンパク質と主食をしっかり組み合わせると、日中の集中力もトレーニング後の回復もぐっと安定しますよ。');
+          lines.push(`まずは朝食でタンパク質と主食をしっかり揃えて、1日の代謝スイッチを入れていきましょう！`);
         }
-        parts.push('こまめな水分補給も意識しながら、今日も一緒に理想の栄養バランスを作っていきましょうね🥗');
+        lines.push(`こまめな水分補給も意識しながら、今日も一緒に理想の栄養バランスを作っていきましょうね🥗`);
       } else {
-        if (rem > 400) {
-          parts.push(`ここまで順調に記録できていますね！まだ ${rem.toLocaleString()}kcal の余裕があるので、次の食事でしっかり栄養を補いましょう✨`);
+        if (rem >= 300) {
+          lines.push(`ここまで順調に記録できていますね！まだあと ${rem.toLocaleString()}kcal ほど余裕があります✨`);
         } else if (rem >= -150) {
-          parts.push('今日の目標カロリーにぴったり収まる素晴らしいコントロールです👏 この調子でリズムをキープしていきましょう！');
+          lines.push(`今日の目標カロリーにぴったり近い素晴らしいコントロールです！この調子でバランス良く締めくくりましょう✨`);
         } else {
-          parts.push(`今日は目標を少しオーバー気味ですが大丈夫。明日の朝と昼で脂質を控えめな和食中心に整えれば、1週間単位で綺麗にリセットできますよ🌿`);
+          lines.push(`今日は少しエネルギーが多めですが、気にしすぎなくて大丈夫ですよ！夕食や翌日の食事で脂質を少し控えめにして緩やかに調整しましょう🌿`);
         }
 
-        if (tot.p < tgt.p * 0.7 && rem > 150) {
-          parts.push('タンパク質がまだ少なめなので、鶏むね肉や焼き魚、納豆、プロテインなどを一品足しておくと筋肉の回復がスムーズになります。');
-        } else if (tot.f > tgt.f * 1.15) {
-          parts.push('脂質が少し高めになっているので、残りの食事は揚げ物やドレッシングを控え、蒸し料理や焼き魚などあっさりメニューを選ぶのがおすすめです。');
-        } else if (tot.c < tgt.c * 0.65 && rem > 200) {
-          parts.push('走るためのエネルギー源である炭水化物がまだ余裕ありなので、白米やおにぎり、バナナなどでしっかり補給しておきましょう🍙');
+        const pRatio = tgt.p ? tot.p / tgt.p : 1;
+        const fRatio = tgt.f ? tot.f / tgt.f : 0;
+        const cRatio = tgt.c ? tot.c / tgt.c : 1;
+        if (fRatio > 1.05) {
+          lines.push(`脂質がやや先行しているので、次の食事は焼き魚や鶏むね肉、和定食など油の少ないメニューを選ぶと綺麗に整います。`);
+        } else if (pRatio < 0.75) {
+          lines.push(`筋肉の維持・回復のためにタンパク質をもう少しプラスしたいところです。サラダチキンや納豆、プロテイン、無糖ヨーグルトなどを上手に足してみてくださいね💪`);
+        } else if (cRatio < 0.7 && dayTrain.length) {
+          lines.push(`ランの疲労を残さないためにも、白米やおにぎりなどで炭水化物をしっかり補給してグリコーゲンを回復させてあげましょう🍙`);
         } else {
-          parts.push('PFCのバランスがとても綺麗に整っています！野菜や海藻などのビタミン・ミネラルも添えるとさらに完璧です。');
+          lines.push(`PFCバランスもとても整っています！野菜や海藻・汁物も添えると、ビタミンやミネラルも補えてさらにコンディションが上がりますよ。`);
         }
 
         if (body.weight && S.goal.targetWeight) {
-          const diff = Math.round((body.weight - S.goal.targetWeight) * 10) / 10;
-          if (diff > 0.3) {
-            parts.push(`目標体重まであと ${diff}kg のペースも良好です。無理な制限はせず、しっかり食べて動ける身体を作っていきましょうね！`);
-          } else {
-            parts.push('体重も目標レンジをしっかりキープできていて素敵です！この良い習慣をこのまま続けていきましょう✨');
-          }
+          const dw = Math.round((body.weight - S.goal.targetWeight) * 10) / 10;
+          if (dw > 0.3) lines.push(`目標体重まであと少しの積み上げですね。焦らず毎日の食事リズムをキープしていきましょう！`);
+          else lines.push(`体重も目標ラインでとても安定しています！このまま走れる身体を気持ちよく維持していきましょうね✨`);
         }
       }
-      return parts.join('\n');
+      return lines.join('\n');
     }
 
-    function buildTakeruAdvice(dayTrain, daySched, body) {
-      const daysToRace = S.goal.raceDate ? diffDays(S.date, S.goal.raceDate) : null;
-      const parts = [];
-
-      if (daysToRace !== null && daysToRace > 0) {
-        if (daysToRace <= 7) {
-          parts.push(`いよいよ ${S.goal.raceName} まであと${daysToRace}日だぜ！目標タイム ${S.goal.raceTime} に向けて、ここからは「疲労を抜いてキレを出す」最終仕上げフェーズだ🔥`);
-        } else if (daysToRace <= 30) {
-          parts.push(`${S.goal.raceName} まであと${daysToRace}日！目標 ${S.goal.raceTime} に向けて、レースペースの感覚を身体に染み込ませていく大事な時期だ🔥`);
-        } else {
-          parts.push(`${S.goal.raceName}（目標 ${S.goal.raceTime}）まであと${daysToRace}日！焦らず有酸素ベースと脚づくりをコツコツ積み上げていこうぜ🔥`);
-        }
-      } else if (daysToRace === 0) {
-        parts.push(`ついに ${S.goal.raceName} 当日だ！これまでの積み上げを信じて、自分のリズムで思い切り走り抜けてこい🔥`);
+    function buildTakeruAdvice(raceDays, dayTrain, daySched, body) {
+      const lines = [];
+      if (raceDays > 60) {
+        lines.push(`${S.goal.raceName}まであと${raceDays}日！目標タイム ${S.goal.raceTime} に向けて、今はじっくり有酸素ベースと脚力を積み上げる絶好の鍛錬期だ🔥`);
+      } else if (raceDays > 14) {
+        lines.push(`${S.goal.raceName}まであと${raceDays}日！ここからがレースペースを身体に染み込ませる一番面白いフェーズだ🔥`);
+      } else if (raceDays > 0) {
+        lines.push(`いよいよ ${S.goal.raceName} まであと${raceDays}日だぜ！目標タイム ${S.goal.raceTime} に向けて、ここからは「疲労を抜いてキレを出す」最終仕上げフェーズだ🔥`);
+      } else if (raceDays === 0) {
+        lines.push(`ついに ${S.goal.raceName} 本番当日だ！これまで積み上げてきた練習を信じて、スタートから自分のリズムで走り切ろうぜ🔥`);
       } else {
-        parts.push('次のレース目標に向けて、今の時期に基礎体力とフォームをしっかり磨き直しておこうぜ💪');
+        lines.push(`${S.goal.raceName} お疲れさま！レースの疲労をしっかり抜きつつ、次の目標に向けて新しいサイクルを気持ちよくスタートしようぜ🔥`);
       }
 
-      if (dayTrain.length) {
-        const km = Math.round(dayTrain.reduce((a, t) => a + (t.dist || 0), 0) * 10) / 10;
-        parts.push(`今日は ${km}km ナイスランだ！走ったあとの30分〜1時間がゴールデンタイムだから、タンパク質と炭水化物をしっかり入れて筋ダメージを最速で回復させよう。`);
-      } else if (daySched.length && /休養|オフ|レスト/.test(daySched[0].title)) {
-        parts.push('今日は予定通りの休養日だな！しっかり休んで疲労を抜くのも立派なトレーニングだ。湯船と軽いストレッチ、十分な睡眠で脚をフレッシュに戻しておこう。');
+      const dayKm = dayTrain.reduce((a, t) => a + (t.dist || 0), 0);
+      if (dayKm > 0) {
+        lines.push(`今日はしっかり ${dayKm.toFixed(1)}km 走り切ったな、ナイスラン！走った後のストレッチと十分な睡眠までセットでやって、今日の努力を確実に走力へ変えていこう。`);
+      } else if (daySched.length && classifySched(daySched[0]) === 'rest') {
+        lines.push(`今日は予定通りの休養日だな！しっかり脚を休めるのも立派なトレーニングだ。湯船と軽いストレッチで筋肉をほぐして、次のランに備えよう。`);
       } else if (daySched.length) {
-        parts.push(`今日の予定は「${daySched[0].title}」だな！設定ペースを意識しつつ、フォームが崩れない余裕を持ってこなせば確実に走力が底上げされるぞ。`);
+        lines.push(`今日の予定は「${daySched[0].title}」だ！最初から突っ込みすぎず、呼吸とフォームのリズムを丁寧に整えながら気持ちよくこなしていこう。`);
       } else {
-        const recent = S.train.find(t => t.date < S.date);
-        if (recent) {
-          parts.push(`今日は休養日だな！直近の ${recent.dist}km ランの疲労をしっかり抜くのも大切な時間だ。軽いストレッチと睡眠で次のポイント練習に備えておこう。`);
-        } else {
-          parts.push('休養とトレーニングのメリハリが成長のカギだ！動ける日に質高く走れるよう、今日もコンディションを整えておこう。');
-        }
+        lines.push(`今日はリカバリー＆ケアの時間だな！疲労を溜め込まず、股関節やふくらはぎを軽くほぐして脚をフレッシュに保っておこう。`);
       }
 
       if (body.weight && S.goal.targetWeight) {
-        const diff = Math.round((body.weight - S.goal.targetWeight) * 10) / 10;
-        if (diff > 0.3) {
-          parts.push(`体重は目標まであと ${diff}kg！タンパク質を切らさず、筋肉を守りながら体脂肪だけキレよく削っていこうぜ⚡`);
+        const dw = Math.round((body.weight - S.goal.targetWeight) * 10) / 10;
+        if (dw > 0.2) {
+          lines.push(`目標体重まであと ${dw.toFixed(1)}kg！タンパク質を切らさず、筋肉を守りながらキレのあるランナー体型へ仕上げていこうぜ⚡`);
         } else {
-          parts.push('体重はすでにベストな目標ゾーンに入ってるぜ！このコンディションを維持したまま、スピードと持久力をさらに伸ばしていこう⚡');
+          lines.push(`体重も目標圏内をバッチリキープできてるな！この軽快なコンディションを武器に、一歩ずつ確実に強くなっていこうぜ⚡`);
         }
       }
-      return parts.join('\n');
+      return lines.join('\n');
     }
 
     // =========================================================================
-    // RENDERING: NUTRITION TAB (LEFT)
+    // RENDERING: NUTRITION PANE
     // =========================================================================
     function renderNutritionPane() {
-      const iso = S.date;
-      const tgt = getDayTarget(iso);
-      const meals = getDayMeals(iso);
-      const tot = sumMeals(meals);
+      const tgt = getDayTarget(S.date);
+      const dayMeals = S.meals[S.date] || [];
+      const tot = sumMeals(dayMeals);
       const rem = tgt.kcal - tot.kcal;
-      const pctCal = Math.min(100, Math.round((tot.kcal / Math.max(1, tgt.kcal)) * 100));
-      const dashOff = 515.22 * (1 - pctCal / 100);
-      const ringColor = rem < -150 ? '#f43f5e' : (pctCal >= 85 ? '#10b981' : '#14b8a6');
+      const pct = Math.min(1, tgt.kcal > 0 ? tot.kcal / tgt.kcal : 0);
+      const circ = 515.22;
+      const offset = (circ * (1 - pct)).toFixed(2);
+      const ringColor = rem < -150 ? '#f43f5e' : (pct >= 0.85 ? '#10b981' : '#14b8a6');
       const score = calcHealthScore(tot, tgt);
 
-      const pPct = Math.round((tot.p / Math.max(1, tgt.p)) * 100);
-      const fPct = Math.round((tot.f / Math.max(1, tgt.f)) * 100);
-      const cPct = Math.round((tot.c / Math.max(1, tgt.c)) * 100);
-      const totMacroKcal = tot.p * 4 + tot.f * 9 + tot.c * 4;
-      const pr = totMacroKcal ? Math.round((tot.p * 4 / totMacroKcal) * 100) : 0;
-      const fr = totMacroKcal ? Math.round((tot.f * 9 / totMacroKcal) * 100) : 0;
-      const cr = totMacroKcal ? Math.max(0, 100 - pr - fr) : 0;
+      const pPct = tgt.p ? Math.round((tot.p / tgt.p) * 100) : 0;
+      const fPct = tgt.f ? Math.round((tot.f / tgt.f) * 100) : 0;
+      const cPct = tgt.c ? Math.round((tot.c / tgt.c) * 100) : 0;
+      const eTot = tot.p * 4 + tot.f * 9 + tot.c * 4;
+      const eP = eTot ? Math.round((tot.p * 4 / eTot) * 100) : 0;
+      const eF = eTot ? Math.round((tot.f * 9 / eTot) * 100) : 0;
+      const eC = eTot ? Math.max(0, 100 - eP - eF) : 0;
 
-      const body = getLatestBody(iso);
-      const aoiText = buildAoiAdvice(tot, tgt, body);
+      const body = getBodySnapshot(S.date);
+      const raceDays = S.goal.raceDate ? diffDays(S.date, S.goal.raceDate) : 99;
+      const dayTrain = getTrainForDate(S.date);
+      const aoiMsg = buildAoiAdvice(tot, tgt, body, raceDays, dayTrain);
 
-      // Weight & Body fat consolidated target + current card
-      const wDiff = body.weight !== null ? Math.round((body.weight - S.goal.targetWeight) * 10) / 10 : null;
-      const wProg = body.weight !== null ? Math.max(5, Math.min(100, Math.round(100 - Math.max(0, body.weight - S.goal.targetWeight) * 12))) : 0;
-      const fDiff = body.fat !== null ? Math.round((body.fat - S.goal.targetFat) * 10) / 10 : null;
-      const fProg = body.fat !== null ? Math.max(5, Math.min(100, Math.round(100 - Math.max(0, body.fat - S.goal.targetFat) * 14))) : 0;
-
-      // Latest 2 body measurement diff chips
-      const bodyLen = S.body.length;
-      const prevBody = bodyLen >= 2 ? S.body[bodyLen - 2] : null;
-      const curBody = bodyLen >= 1 ? S.body[bodyLen - 1] : null;
-      const bwDiff = curBody && prevBody ? Math.round((curBody.weight - prevBody.weight) * 10) / 10 : null;
-      const bfDiff = curBody && prevBody && curBody.fat !== null && prevBody.fat !== null ? Math.round((curBody.fat - prevBody.fat) * 10) / 10 : null;
-
-      // Meals HTML (朝・昼・夕・間食)
-      const mealsHtml = SLOTS.map(sl => {
-        const items = meals.filter(m => m.slot === sl.k);
-        const subKcal = items.reduce((a, m) => a + m.kcal, 0);
-        const rowsHtml = items.length
-          ? items.map(m => `
-            <div class="flex items-center justify-between gap-2 py-2 border-t border-slate-100 first:border-t-0">
-              <div class="min-w-0 flex-1">
-                <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${esc(m.name)}</div>
-                <div class="text-[11px] font-semibold text-slate-400">P ${m.p}g / F ${m.f}g / C ${m.c}g</div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-xs sm:text-sm font-extrabold text-slate-800">${m.kcal} <span class="text-[10px] font-semibold text-slate-400">kcal</span></span>
-                <button type="button" onclick="FF.delMeal('${esc(m.id)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" aria-label="削除">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                </button>
-              </div>
-            </div>`).join('')
-          : `<div class="py-2 text-xs text-slate-400">まだ記録がありません</div>`;
+      // Meal slot cards
+      const mealSlotsHtml = SLOTS.map(sl => {
+        const items = dayMeals.filter(m => m.slot === sl.k);
+        const subKcal = items.reduce((a, m) => a + (m.kcal || 0), 0);
+        const rowsHtml = items.length ? items.map(m => `
+          <div class="flex items-center justify-between gap-2 py-2 border-t border-slate-100 first:border-t-0">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${esc(m.name)}</div>
+              <div class="text-[10px] font-semibold text-slate-400">P ${m.p}g / F ${m.f}g / C ${m.c}g</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs sm:text-sm font-extrabold text-slate-700">${m.kcal}<span class="text-[10px] font-semibold text-slate-400 ml-0.5">kcal</span></span>
+              <button type="button" onclick="FF.delMeal('${esc(m.id)}')" class="p-1.5 rounded-lg text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition" aria-label="削除">🗑</button>
+            </div>
+          </div>`).join('')
+          : `<div class="text-[11px] font-semibold text-slate-400 py-1.5">まだ記録がありません</div>`;
 
         return `
-          <div class="rounded-2xl border border-slate-200/80 bg-white overflow-hidden">
-            <div class="${sl.bg} px-3.5 py-2 flex items-center justify-between">
-              <div class="flex items-center gap-1.5 font-extrabold text-xs sm:text-sm text-slate-800">
-                <span>${sl.e}</span><span>${sl.l}</span>
-                <span class="text-[11px] font-bold text-slate-500 ml-1">${subKcal} kcal</span>
+          <div class="card !p-4">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl ${sl.bg} flex items-center justify-center text-base">${sl.e}</span>
+                <div>
+                  <div class="text-sm font-extrabold text-slate-900">${sl.l}</div>
+                  <div class="text-[11px] font-bold text-slate-400">${subKcal.toLocaleString()} kcal</div>
+                </div>
               </div>
-              <button type="button" onclick="FF.openMeal('${sl.k}')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white text-teal-700 border border-teal-200 hover:bg-teal-50">＋ 追加</button>
+              <button type="button" onclick="FF.openMeal('${sl.k}')" class="px-3 py-1.5 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-extrabold border border-teal-200/80 transition">＋ 追加</button>
             </div>
-            <div class="px-3.5 py-1">${rowsHtml}</div>
+            <div>${rowsHtml}</div>
           </div>`;
       }).join('');
 
+      // Unified body composition target + current status card
+      const wDiff = body.weight !== null ? Math.round((body.weight - S.goal.targetWeight) * 10) / 10 : null;
+      const fDiff = body.fat !== null ? Math.round((body.fat - S.goal.targetFat) * 10) / 10 : null;
+      const wProg = wDiff === null ? 0 : Math.max(8, Math.min(100, Math.round(100 - Math.max(0, wDiff) * 14)));
+      const fProg = fDiff === null ? 0 : Math.max(8, Math.min(100, Math.round(100 - Math.max(0, fDiff) * 16)));
+
+      // Body diff chips (latest 2 measurements)
+      let bodyDiffHtml = '';
+      if (S.body.length >= 2) {
+        const cur = S.body[S.body.length - 1], prev = S.body[S.body.length - 2];
+        const dw = Math.round((cur.weight - prev.weight) * 10) / 10;
+        const dwSign = dw > 0 ? `+${dw.toFixed(1)}` : dw.toFixed(1);
+        const dwCls = dw <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700';
+        bodyDiffHtml = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${dwCls}">前回比 ${dwSign}kg (${fmtMD(prev.date)}→${fmtMD(cur.date)})</span>`;
+      }
+
       return `
-      <div class="space-y-4">
-        <div class="sec-hd"><span>🍽️</span><span>今日の栄養 & 食事</span></div>
+        <div class="space-y-4">
+          <!-- 1. TODAY'S NUTRITION -->
+          <div class="sec-hd"><span>🍽️</span><span>今日の栄養結果</span></div>
 
-        <!-- 1. TODAY NUTRITION BALANCE -->
-        <div class="card space-y-4">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">DAILY NUTRITION &amp; PFC</span>
-              <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-1.5 flex-wrap">
-                今日の栄養バランス
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">${tgt.auto ? 'シート目標' : '自動目標'}</span>
-              </h2>
-            </div>
-            <div class="flex items-center gap-1.5 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 px-2.5 py-1 rounded-xl shrink-0">
-              <div class="text-right">
-                <div class="text-[10px] font-bold text-amber-700 leading-none">健康度</div>
-                <div class="text-base font-extrabold text-amber-600 leading-tight">${score !== null ? score : '--'}<span class="text-[11px] font-semibold ml-0.5">点</span></div>
-              </div>
-              <div class="w-7 h-7 rounded-lg bg-amber-400/20 flex items-center justify-center text-amber-600">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-            <div class="sm:col-span-5 relative flex items-center justify-center">
-              <svg class="w-40 h-40" viewBox="0 0 200 200">
-                <circle cx="100" cy="100" r="82" fill="none" stroke="#f1f5f9" stroke-width="16" />
-                <circle class="ring-circle" cx="100" cy="100" r="82" fill="none" stroke="${ringColor}" stroke-width="16" stroke-linecap="round" stroke-dasharray="515.22" stroke-dashoffset="${dashOff.toFixed(1)}" />
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span class="text-[10px] font-bold ${rem < 0 ? 'text-rose-500' : 'text-slate-400'}">${rem < 0 ? '目標オーバー' : 'あと摂取可能'}</span>
-                <div class="text-2xl font-extrabold tracking-tight ${rem < 0 ? 'text-rose-600' : 'text-slate-900'}">${Math.abs(rem).toLocaleString()}</div>
-                <span class="text-[10px] font-semibold text-slate-400">kcal</span>
-                <div class="mt-1 text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
-                  <strong class="text-slate-900">${tot.kcal.toLocaleString()}</strong> / ${tgt.kcal.toLocaleString()}
-                </div>
-              </div>
-            </div>
-
-            <div class="sm:col-span-7 space-y-3">
+          <div class="card space-y-4">
+            <div class="flex items-start justify-between gap-2">
               <div>
-                <div class="flex justify-between items-baseline text-xs mb-1">
-                  <div class="flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-                    <span class="font-bold text-slate-800">タンパク質 (P)</span>
-                    <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 rounded">${pPct}%</span>
-                  </div>
-                  <span class="font-semibold text-slate-600"><strong class="text-slate-900 text-sm">${tot.p.toFixed(1)}</strong> / ${tgt.p} g</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">DAILY NUTRITION &amp; PFC</span>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                  今日の栄養バランス
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">${tgt.auto ? '自動目標' : '日別目標'}</span>
+                </h2>
+              </div>
+              <div class="flex items-center gap-1.5 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 px-2.5 py-1 rounded-xl shrink-0">
+                <div class="text-right">
+                  <div class="text-[10px] font-bold text-amber-700 leading-none">健康度</div>
+                  <div class="text-base font-extrabold text-amber-600 leading-tight">${score !== null ? score : '--'}<span class="text-[11px] font-semibold ml-0.5">点</span></div>
                 </div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width:${Math.min(100, pPct)}%"></div></div>
+                <div class="w-7 h-7 rounded-lg bg-amber-400/20 flex items-center justify-center text-amber-600">🏅</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+              <div class="sm:col-span-5 relative flex items-center justify-center">
+                <svg class="w-40 h-40" viewBox="0 0 200 200">
+                  <circle cx="100" cy="100" r="82" fill="none" stroke="#f1f5f9" stroke-width="16" />
+                  <circle class="ring-circle" cx="100" cy="100" r="82" fill="none" stroke="${ringColor}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span class="text-[10px] font-bold ${rem < 0 ? 'text-rose-500' : 'text-slate-400'}">${rem < 0 ? '目標超過' : 'あと摂取可能'}</span>
+                  <div class="text-2xl font-extrabold tracking-tight ${rem < 0 ? 'text-rose-600' : 'text-slate-900'}">${Math.abs(rem).toLocaleString()}</div>
+                  <span class="text-[10px] font-semibold text-slate-400">kcal</span>
+                  <div class="mt-1 text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+                    <strong class="text-slate-900">${tot.kcal.toLocaleString()}</strong> / ${tgt.kcal.toLocaleString()}
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-7 space-y-3">
+                <div>
+                  <div class="flex justify-between items-baseline text-xs mb-1">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                      <span class="font-bold text-slate-800">タンパク質 (P)</span>
+                      <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 rounded">${pPct}%</span>
+                    </div>
+                    <span class="font-semibold text-slate-600"><strong class="text-slate-900 text-sm">${tot.p.toFixed(1)}</strong> / ${tgt.p} g</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width:${Math.min(100, pPct)}%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between items-baseline text-xs mb-1">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                      <span class="font-bold text-slate-800">脂質 (F)</span>
+                      <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 rounded">${fPct}%</span>
+                    </div>
+                    <span class="font-semibold text-slate-600"><strong class="text-slate-900 text-sm">${tot.f.toFixed(1)}</strong> / ${tgt.f} g</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width:${Math.min(100, fPct)}%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between items-baseline text-xs mb-1">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      <span class="font-bold text-slate-800">炭水化物 (C)</span>
+                      <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 rounded">${cPct}%</span>
+                    </div>
+                    <span class="font-semibold text-slate-600"><strong class="text-slate-900 text-sm">${tot.c.toFixed(1)}</strong> / ${tgt.c} g</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width:${Math.min(100, cPct)}%"></div></div>
+                </div>
+                <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                  <span>エネルギー比</span>
+                  <span class="font-bold text-slate-700">P ${eP}% : F ${eF}% : C ${eC}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AOI ADVICE CARD -->
+          <div class="bg-gradient-to-br from-sky-50/90 via-white to-teal-50/70 rounded-3xl p-4 shadow-2xs border border-sky-200/80 space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-sky-100 border-2 border-sky-200 shrink-0 overflow-hidden flex items-center justify-center text-xl">
+                <img src="./aoi.jpg" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='https://mkadoya.github.io/fitfuel-ai/aoi.jpg';}else{this.outerHTML='🥗';}" alt="あおい" class="w-full h-full object-cover" />
+              </div>
+              <div class="min-w-0">
+                <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-600 text-white">スポーツ管理栄養士</span>
+                <div class="text-sm font-extrabold text-slate-900 mt-0.5">あおい（栄養アドバイス）</div>
+              </div>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3.5 border border-sky-100 text-xs sm:text-[13px] leading-relaxed text-slate-700 font-medium whitespace-pre-line">${esc(aoiMsg)}</div>
+          </div>
+
+          <!-- TODAY'S MEAL LOGS -->
+          <div class="sec-hd pt-1"><span>📝</span><span>今日の食事記録（${fmtMDW(S.date)}）</span></div>
+          <div class="space-y-2.5">${mealSlotsHtml}</div>
+
+          <!-- 2. BODY TARGET & STATUS (AFTER SNACK) -->
+          <div class="sec-hd pt-2"><span>⚖️</span><span>体組成の目標 &amp; 結果</span></div>
+          <div class="card space-y-3.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">BODY COMPOSITION TARGET</span>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">体重・体脂肪の進捗</h3>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${body.date ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">${fmtMD(body.date)}測定</span>` : ''}
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">期限 ${esc(S.goal.deadline)}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="rounded-2xl bg-gradient-to-br from-teal-50/70 to-emerald-50/40 border border-teal-100 p-3 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
+                  <span>体重</span>
+                  <span class="text-teal-700">目標 ${S.goal.targetWeight.toFixed(1)}kg</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-1">
+                  <span class="text-lg sm:text-xl font-extrabold text-slate-900">${body.weight !== null ? body.weight.toFixed(1) : '--'}<span class="text-[11px] font-semibold text-slate-500 ml-0.5">kg</span></span>
+                  ${wDiff !== null ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${wDiff <= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-teal-600 text-white'}">${wDiff > 0 ? '-' + wDiff.toFixed(1) : '+' + Math.abs(wDiff).toFixed(1)}kg</span>` : ''}
+                </div>
+                <div class="w-full h-1.5 bg-white/90 rounded-full overflow-hidden"><div class="h-full bg-teal-500 rounded-full" style="width:${wProg}%"></div></div>
+              </div>
+
+              <div class="rounded-2xl bg-gradient-to-br from-indigo-50/70 to-sky-50/40 border border-indigo-100 p-3 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
+                  <span>体脂肪率</span>
+                  <span class="text-indigo-700">目標 ${S.goal.targetFat.toFixed(1)}%</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-1">
+                  <span class="text-lg sm:text-xl font-extrabold text-slate-900">${body.fat !== null ? body.fat.toFixed(1) : '--'}<span class="text-[11px] font-semibold text-slate-500 ml-0.5">%</span></span>
+                  ${fDiff !== null ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${fDiff <= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-600 text-white'}">${fDiff > 0 ? '-' + fDiff.toFixed(1) : '+' + Math.abs(fDiff).toFixed(1)}%</span>` : ''}
+                </div>
+                <div class="w-full h-1.5 bg-white/90 rounded-full overflow-hidden"><div class="h-full bg-indigo-500 rounded-full" style="width:${fProg}%"></div></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 pt-1 border-t border-slate-100 gap-2">
+              <span class="shrink-0">筋肉量 <strong class="text-emerald-700">${body.muscle !== null ? body.muscle.toFixed(1) : '--'}kg</strong></span>
+              <span class="truncate text-right">${esc(body.memo || 'スプレッドシート「体重・体調ログ」連動')}</span>
+            </div>
+          </div>
+
+          <!-- 3. WEEKLY CHARTS -->
+          <div class="sec-hd pt-2"><span>📊</span><span>1週間の結果</span></div>
+          <div class="card space-y-3">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">WEEKLY NUTRITION TREND</span>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">カロリー &amp; PFC 週間推移</h3>
+            </div>
+            <div class="h-52 relative"><canvas id="chart-cal"></canvas></div>
+          </div>
+
+          <div class="card space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">BODY COMPOSITION TREND</span>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">体重 &amp; 体脂肪率グラフ</h3>
+              </div>
+              ${bodyDiffHtml}
+            </div>
+            <div class="h-52 relative"><canvas id="chart-body"></canvas></div>
+          </div>
+
+          <!-- 4. BODY GOAL SETTINGS -->
+          <div class="sec-hd pt-2"><span>⚙️</span><span>体重・体脂肪目標の設定</span></div>
+          <div class="card space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">⚖️ 目標体重 (kg)</label>
+                <input type="number" step="0.1" id="inp-tw" value="${S.goal.targetWeight}" class="inp" />
               </div>
               <div>
-                <div class="flex justify-between items-baseline text-xs mb-1">
-                  <div class="flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                    <span class="font-bold text-slate-800">脂質 (F)</span>
-                    <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 rounded">${fPct}%</span>
-                  </div>
-                  <span class="font-semibold text-slate-600"><strong class="text-slate-900 text-sm">${tot.f.toFixed(1)}</strong> / ${tgt.f} g</span>
-                </div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${fPct > 115 ? 'bg-rose-500' : 'bg-amber-500'} rounded-full transition-all duration-500" style="width:${Math.min(100, fPct)}%"></div></div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">📉 目標体脂肪率 (%)</label>
+                <input type="number" step="0.1" id="inp-tf" value="${S.goal.targetFat}" class="inp" />
               </div>
-              <div>
-                <div class="flex justify-between items-baseline text-xs mb-1">
-                  <div class="flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span class="font-bold text-slate-800">炭水化物 (C)</span>
-                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 rounded">${cPct}%</span>
-                  </div>
-                  <span class="font-semibold text-slate-600"><strong class="text-slate-900 text-sm">${tot.c.toFixed(1)}</strong> / ${tgt.c} g</span>
-                </div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width:${Math.min(100, cPct)}%"></div></div>
-              </div>
-              <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                <span>エネルギー比</span>
-                <span class="font-bold text-slate-700">P ${pr}% : F ${fr}% : C ${cr}%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. AOI NUTRITION ADVICE (NO CHAT BUTTON) -->
-        <div class="rounded-3xl p-4 bg-gradient-to-br from-sky-50/90 via-white to-teal-50/70 border border-sky-200/80 shadow-xs space-y-2.5">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-sky-100 border-2 border-sky-200 shrink-0 overflow-hidden flex items-center justify-center text-xl">
-              <img src="./aoi.jpg" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='https://mkadoya.github.io/fitfuel-ai/aoi.jpg';}else{this.style.display='none';}" alt="あおい" class="w-full h-full object-cover" />
-            </div>
-            <div class="min-w-0">
-              <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-600 text-white">スポーツ管理栄養士</span>
-              <div class="font-extrabold text-sm text-slate-900 mt-0.5">あおい（栄養アドバイス）</div>
-            </div>
-          </div>
-          <div class="bg-white/90 rounded-2xl p-3.5 border border-sky-100 text-xs sm:text-[13px] leading-relaxed text-slate-700 whitespace-pre-line font-medium">${esc(aoiText)}</div>
-        </div>
-
-        <!-- 3. TODAY MEALS (朝・昼・夕・間食) -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-xs font-extrabold text-slate-500">📝 今日の食事記録（${meals.length}品）</span>
-            <button type="button" onclick="FF.openMeal()" class="text-xs font-extrabold text-teal-700 hover:underline">＋ 定番から追加</button>
-          </div>
-          ${mealsHtml}
-        </div>
-
-        <!-- 4. BODY TARGET & CURRENT (CONSOLIDATED AFTER SNACK) -->
-        <div class="sec-hd pt-1"><span>⚖️</span><span>体組成の目標 &amp; 結果</span></div>
-        <div class="card space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">BODY COMPOSITION</span>
-              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">体重 &amp; 体脂肪率</h3>
-            </div>
-            <div class="flex items-center gap-1.5">
-              ${body.date ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">${fmtMD(body.date)}測定</span>` : ''}
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">期限 ${S.goal.deadline.slice(5).replace('-', '/')}</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
-              <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                <span>体重</span>
-                ${wDiff !== null ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${wDiff <= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-teal-100 text-teal-700'}">${wDiff > 0 ? 'あと-' + wDiff : (wDiff === 0 ? '達成' : '+' + Math.abs(wDiff))}kg</span>` : ''}
-              </div>
-              <div class="flex items-baseline justify-between gap-1">
-                <span class="text-lg sm:text-xl font-extrabold text-slate-900">${body.weight !== null ? body.weight.toFixed(1) : '--'}<span class="text-[11px] font-semibold text-slate-500 ml-0.5">kg</span></span>
-                <span class="text-[11px] font-bold text-teal-700">目標 ${S.goal.targetWeight.toFixed(1)}</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-teal-500 rounded-full" style="width:${wProg}%"></div></div>
-            </div>
-
-            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
-              <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                <span>体脂肪率</span>
-                ${fDiff !== null ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${fDiff <= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">${fDiff > 0 ? 'あと-' + fDiff : (fDiff === 0 ? '達成' : '+' + Math.abs(fDiff))}%</span>` : ''}
-              </div>
-              <div class="flex items-baseline justify-between gap-1">
-                <span class="text-lg sm:text-xl font-extrabold text-slate-900">${body.fat !== null ? body.fat.toFixed(1) : '--'}<span class="text-[11px] font-semibold text-slate-500 ml-0.5">%</span></span>
-                <span class="text-[11px] font-bold text-indigo-700">目標 ${S.goal.targetFat.toFixed(1)}</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-indigo-500 rounded-full" style="width:${fProg}%"></div></div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[11px] text-slate-500">
-            <span>筋肉量 <strong class="text-emerald-700">${body.muscle !== null ? body.muscle.toFixed(1) + 'kg' : '--'}</strong>${body.fatIsFallback ? '（体脂肪は直近値補完）' : ''}</span>
-            ${body.memo ? `<span class="truncate max-w-full text-slate-500">📝 ${esc(body.memo)}</span>` : ''}
-          </div>
-        </div>
-
-        <!-- 5. WEEKLY CHARTS -->
-        <div class="sec-hd pt-1"><span>📊</span><span>1週間の結果</span></div>
-        <div class="card space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">WEEKLY NUTRITION</span>
-              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">カロリー &amp; PFC 推移（7日間）</h3>
-            </div>
-          </div>
-          <div class="h-48 relative"><canvas id="chart-cal"></canvas></div>
-        </div>
-
-        <div class="card space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">BODY TREND</span>
-              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">体重 &amp; 体脂肪率の推移</h3>
-            </div>
-            <div class="flex items-center gap-1.5">
-              ${bwDiff !== null ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${bwDiff <= 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">前回比 体重 ${bwDiff > 0 ? '+' : ''}${bwDiff}kg</span>` : ''}
-              ${bfDiff !== null ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${bfDiff <= 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">体脂肪 ${bfDiff > 0 ? '+' : ''}${bfDiff}%</span>` : ''}
-            </div>
-          </div>
-          <div class="h-48 relative"><canvas id="chart-body"></canvas></div>
-        </div>
-
-        <!-- 6. WEIGHT & FAT GOAL SETTINGS -->
-        <div class="sec-hd pt-1"><span>🎯</span><span>体重・体脂肪目標の設定</span></div>
-        <div class="card space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">目標体重 (kg)</label>
-              <input id="inp-tw" type="number" step="0.1" value="${S.goal.targetWeight}" class="inp" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">目標体脂肪率 (%)</label>
-              <input id="inp-tf" type="number" step="0.1" value="${S.goal.targetFat}" class="inp" />
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">🎯 達成期限</label>
+              <input type="date" id="inp-dl" value="${esc(S.goal.deadline)}" class="inp" />
             </div>
+            <button type="button" onclick="FF.saveBodyGoal()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold transition">💾 体重・体脂肪目標を保存</button>
           </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-500 mb-1">体重達成期限</label>
-            <input id="inp-dl" type="date" value="${S.goal.deadline}" class="inp" />
-          </div>
-          <button type="button" onclick="FF.saveBodyGoal()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-sm active:scale-[0.99] transition">💾 体重・体脂肪目標を保存</button>
-        </div>
 
-        <div class="text-center pt-1 pb-2">
-          <button type="button" onclick="FF.diag()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600">FitFuel AI ${VER} • システム診断 / GitHub反映</button>
-        </div>
-      </div>`;
+          <div class="text-center pt-2 pb-4">
+            <button type="button" onclick="FF.diag()" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600">FitFuel AI ${VER} • システム診断 / GitHub反映</button>
+          </div>
+        </div>`;
     }
 
     // =========================================================================
-    // RENDERING: TRAINING TAB (RIGHT)
+    // RENDERING: TRAINING PANE & WEEKLY SLIDES
     // =========================================================================
-    function buildWeekSlideHtml(mondayISO) {
-      let rowsHtml = '';
-      let planSum = 0;
-      let actSum = 0;
-      let actCount = 0;
+    function renderWeekSlideHtml(weekStartISO) {
       const todayISO = getTodayISO();
+      let plannedKmTotal = 0;
+      let actualKmTotal = 0;
+      let runDays = 0;
+      const cards = [];
 
       for (let i = 0; i < 7; i++) {
-        const d = addDays(mondayISO, i);
-        const scheds = getDaySched(d);
-        const acts = S.train.filter(t => t.date === d);
-        const actKm = Math.round(acts.reduce((a, t) => a + (t.dist || 0), 0) * 100) / 100;
+        const dISO = addDays(weekStartISO, i);
+        const scheds = getSchedForDate(dISO);
+        const logs = getTrainForDate(dISO);
+        const isToday = dISO === todayISO;
+        const logKm = Math.round(logs.reduce((a, t) => a + (t.dist || 0), 0) * 100) / 100;
         const planKm = Math.round(scheds.reduce((a, it) => a + extractPlannedKm(it), 0) * 10) / 10;
-        planSum += planKm;
-        actSum += actKm;
-        if (acts.length) actCount++;
+        plannedKmTotal += planKm;
+        actualKmTotal += logKm;
+        if (logs.length) runDays++;
 
-        const firstSched = scheds[0] || null;
-        const sty = classifyRunStyle(firstSched, actKm);
-        const isToday = d === todayISO;
-        const isPast = d < todayISO;
+        const mainSched = scheds[0] || null;
+        const kind = mainSched ? classifySched(mainSched) : (logKm >= 15 ? 'long' : (logs.length ? 'normal' : 'rest'));
+        const accentCls = kind === 'long'
+          ? 'border-l-amber-500'
+          : (kind === 'normal' ? 'border-l-teal-500' : 'border-l-slate-300');
+        const chipCls = kind === 'long'
+          ? 'bg-amber-50 text-amber-800 border-amber-200/80'
+          : (kind === 'normal' ? 'bg-teal-50 text-teal-800 border-teal-200/80' : 'bg-slate-100 text-slate-600 border-slate-200/80');
+        const icon = kind === 'long' ? '🔥' : (kind === 'normal' ? '🏃' : '🛌');
 
-        // Status badge
-        let badge = '';
-        if (acts.length) {
-          badge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✅ ${actKm.toFixed(1)}km</span>`;
-        } else if (firstSched && sty.kind === 'rest' && isPast) {
-          badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">🛌 予定通り休養</span>`;
-        } else if (firstSched) {
-          badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">予定</span>`;
+        let statusBadge = '';
+        if (logs.length && mainSched) {
+          statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✅ 実施済</span>`;
+        } else if (logs.length) {
+          statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">🔥 実績</span>`;
+        } else if (mainSched) {
+          const isPastRest = dISO < todayISO && kind === 'rest';
+          statusBadge = isPastRest
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">🛌 予定通り休養</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/70">予定</span>`;
         }
 
-        // Planned section
-        let planHtml = '';
-        if (scheds.length) {
-          planHtml = scheds.map(it => {
-            const st = classifyRunStyle(it, 0);
-            return `
-              <div class="space-y-1.5">
-                <div class="text-sm font-extrabold text-slate-900 leading-snug">${esc(it.title)}</div>
-                ${it.target ? `<div class="inline-flex items-start gap-1.5 max-w-full px-2.5 py-1 rounded-xl border text-xs font-bold leading-snug break-words ${st.pill}"><span class="shrink-0">${st.icon}</span><span>${esc(it.target)}</span></div>` : ''}
-                ${it.memo ? `<p class="text-[11px] text-slate-500 leading-relaxed">${esc(it.memo)}</p>` : ''}
-              </div>`;
-          }).join('<div class="my-1.5 border-t border-slate-100"></div>');
-        }
+        const schedBlock = scheds.length ? scheds.map(it => `
+          <div class="space-y-1.5">
+            <div class="text-sm font-extrabold text-slate-900 leading-snug break-words">${esc(it.title)}</div>
+            ${it.target ? `<div class="inline-flex items-start gap-1.5 max-w-full px-2.5 py-1.5 rounded-xl border text-[11px] font-bold leading-snug break-words ${chipCls}"><span class="shrink-0">${icon}</span><span>${esc(it.target)}</span></div>` : ''}
+            ${it.memo ? `<div class="text-[11px] text-slate-500 leading-relaxed break-words">${esc(it.memo)}</div>` : ''}
+          </div>`).join('') : '';
 
-        // Actual Garmin section
-        let actHtml = '';
-        if (acts.length) {
-          const diffStr = planKm > 0 ? (() => {
-            const df = Math.round((actKm - planKm) * 10) / 10;
-            return `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${df >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">予定比 ${df >= 0 ? '+' : ''}${df}km</span>`;
-          })() : '';
-
-          actHtml = `
-            <div class="${scheds.length ? 'mt-2 pt-2 border-t border-dashed border-slate-200' : ''} space-y-1">
-              <div class="flex items-center justify-between gap-1.5 flex-wrap">
-                <span class="text-[10px] font-extrabold text-orange-600">🔥 Garmin 実績</span>
-                ${diffStr}
+        const logBlock = logs.length ? logs.map(t => {
+          const delta = planKm > 0 ? Math.round((t.dist - planKm) * 10) / 10 : null;
+          const deltaBadge = delta !== null
+            ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${delta >= -0.5 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">予定比 ${delta >= 0 ? '+' : ''}${delta.toFixed(1)}km</span>`
+            : '';
+          return `
+            <div class="${scheds.length ? 'mt-2.5 pt-2.5 border-t border-dashed border-slate-200' : ''}">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 shrink-0">Garmin実績</span>
+                  <span class="text-xs font-extrabold text-slate-800 truncate">${esc(t.title)}</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${deltaBadge}
+                  <span class="text-sm font-extrabold text-orange-600">${t.dist.toFixed(2)}<span class="text-[10px] ml-0.5">km</span></span>
+                </div>
               </div>
-              ${acts.map(a => `
-                <div class="bg-orange-50/60 border border-orange-200/70 rounded-xl px-2.5 py-1.5 space-y-0.5">
-                  <div class="flex items-baseline justify-between gap-2">
-                    <span class="text-xs font-extrabold text-slate-800 truncate">${esc(a.title)}</span>
-                    <span class="text-xs font-extrabold text-orange-600 shrink-0">${a.dist.toFixed(2)} km</span>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-bold text-slate-500">
-                    ${a.time ? `<span>⏱ ${esc(a.time)}</span>` : ''}
-                    ${a.pace ? `<span>⚡ ${esc(a.pace)}</span>` : ''}
-                    ${a.hr ? `<span>❤️ ${a.hr}bpm</span>` : ''}
-                    ${a.kcal ? `<span>🔥 ${a.kcal}kcal</span>` : ''}
-                  </div>
-                </div>`).join('')}
+              <div class="flex items-center gap-2.5 flex-wrap text-[11px] font-semibold text-slate-500 mt-1">
+                ${t.time ? `<span>⏱ ${esc(t.time)}</span>` : ''}
+                ${t.pace ? `<span>⚡ ${esc(t.pace)}/km</span>` : ''}
+                ${t.hr ? `<span>❤️ ${t.hr}bpm</span>` : ''}
+                ${t.kcal ? `<span>🔥 ${t.kcal}kcal</span>` : ''}
+              </div>
             </div>`;
-        }
+        }).join('') : '';
 
-        const emptyHtml = !scheds.length && !acts.length ? `<div class="text-xs text-slate-400">予定なし</div>` : '';
-        const barCol = (scheds.length || acts.length) ? sty.bar : 'bg-slate-200';
-
-        rowsHtml += `
-          <div class="relative rounded-2xl border ${isToday ? 'border-teal-300 bg-teal-50/20' : 'border-slate-200/80 bg-white'} overflow-hidden pl-3.5 pr-3 py-2.5">
-            <div class="absolute left-0 top-0 bottom-0 w-1.5 ${barCol}"></div>
-            <div class="flex items-center justify-between gap-2 mb-1">
+        cards.push(`
+          <div class="rounded-2xl bg-white border border-slate-200/85 border-l-4 ${accentCls} p-3.5 shadow-2xs">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-extrabold ${getDow(d) === 0 ? 'text-rose-600' : (getDow(d) === 6 ? 'text-sky-600' : 'text-slate-700')}">${fmtMDW(d)}</span>
-                ${isToday ? '<span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-teal-600 text-white">今日</span>' : ''}
+                <span class="text-xs font-extrabold text-slate-800">${fmtMDW(dISO)}</span>
+                ${isToday ? `<span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-teal-600 text-white">今日</span>` : ''}
               </div>
-              ${badge}
+              ${statusBadge}
             </div>
-            ${planHtml}${actHtml}${emptyHtml}
-          </div>`;
+            ${schedBlock || logBlock ? `${schedBlock}${logBlock}` : `<div class="text-xs font-semibold text-slate-400">予定なし</div>`}
+          </div>`);
       }
 
-      const planRound = Math.round(planSum * 10) / 10;
-      const actRound = Math.round(actSum * 10) / 10;
-      const pct = planRound > 0 ? Math.min(100, Math.round((actRound / planRound) * 100)) : (actRound > 0 ? 100 : 0);
+      plannedKmTotal = Math.round(plannedKmTotal * 10) / 10;
+      actualKmTotal = Math.round(actualKmTotal * 10) / 10;
+      const pct = plannedKmTotal > 0 ? Math.min(100, Math.round((actualKmTotal / plannedKmTotal) * 100)) : (actualKmTotal > 0 ? 100 : 0);
 
-      const summaryHtml = `
-        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 mb-2.5 space-y-1.5">
-          <div class="flex items-baseline justify-between gap-2 text-xs">
-            <span class="font-bold text-slate-600">週間距離 <strong class="text-slate-900">${actRound.toFixed(1)} km</strong>${planRound > 0 ? ` / 予定目安 ${planRound.toFixed(1)} km` : ''}</span>
-            <span class="text-[11px] font-extrabold ${pct >= 90 ? 'text-emerald-600' : 'text-teal-700'}">${planRound > 0 ? `達成 ${pct}%` : (actCount ? `${actCount}回実施` : '予定・実績なし')}</span>
+      return `
+        <div class="space-y-3">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-600">週間実績 <strong class="text-orange-600 text-sm">${actualKmTotal.toFixed(1)} km</strong> <span class="text-[10px] text-slate-400">(${runDays}回)</span></span>
+              <span class="text-slate-500">予定目安 <strong class="text-teal-700">${plannedKmTotal.toFixed(1)} km</strong></span>
+            </div>
+            <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-teal-500 to-orange-500 rounded-full transition-all duration-500" style="width:${pct}%"></div>
+            </div>
           </div>
-          ${planRound > 0 ? `<div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full" style="width:${pct}%"></div></div>` : ''}
+          <div class="space-y-2.5">${cards.join('')}</div>
         </div>`;
-
-      return `<div class="week-slide">${summaryHtml}<div class="space-y-2">${rowsHtml}</div></div>`;
     }
 
     function renderTrainingPane() {
-      const iso = S.date;
-      const dayTrain = S.train.filter(t => t.date === iso);
-      const daySched = getDaySched(iso);
-      const body = getLatestBody(iso);
-      const takeruText = buildTakeruAdvice(dayTrain, daySched, body);
-
-      // Race countdown & roadmap
-      const dLeft = S.goal.raceDate ? diffDays(iso, S.goal.raceDate) : null;
-      let countStr = '日程未設定';
-      let phase = 'ベース構築期';
-      let roadPct = 35;
-      if (dLeft !== null) {
-        if (dLeft > 0) {
-          countStr = `あと ${dLeft} 日`;
-          if (dLeft <= 10) { phase = '最終調整＆疲労抜き期'; roadPct = 92; }
-          else if (dLeft <= 35) { phase = 'レースペース仕上げ期'; roadPct = 72; }
-          else if (dLeft <= 75) { phase = '走り込み＆脚づくり期'; roadPct = 50; }
-          else { phase = '有酸素ベース構築期'; roadPct = 28; }
-        } else if (dLeft === 0) {
-          countStr = '本日決戦！🔥'; phase = 'レース当日'; roadPct = 100;
+      const raceDays = S.goal.raceDate ? diffDays(S.date, S.goal.raceDate) : null;
+      let countVal = '--', phaseLabel = 'ベース構築期', roadPct = 35;
+      if (raceDays !== null) {
+        if (raceDays > 0) {
+          countVal = `あと ${raceDays} 日`;
+          if (raceDays > 90) { phaseLabel = '有酸素ベース構築期'; roadPct = 25; }
+          else if (raceDays > 45) { phaseLabel = '脚作り＆距離強化期'; roadPct = 55; }
+          else if (raceDays > 14) { phaseLabel = 'レースペース実践期'; roadPct = 78; }
+          else { phaseLabel = '疲労抜き＆最終仕上げ期'; roadPct = 92; }
+        } else if (raceDays === 0) {
+          countVal = '本日決戦！';
+          phaseLabel = 'レース本番当日';
+          roadPct = 100;
         } else {
-          countStr = '大会完了'; phase = 'リカバリー＆次期準備'; roadPct = 100;
+          countVal = '大会完了';
+          phaseLabel = 'リカバリー＆次戦準備期';
+          roadPct = 100;
         }
       }
 
-      // Today's combined Plan vs Actual card
-      const dayActKm = Math.round(dayTrain.reduce((a, t) => a + (t.dist || 0), 0) * 100) / 100;
-      const dayPlanKm = Math.round(daySched.reduce((a, it) => a + extractPlannedKm(it), 0) * 10) / 10;
-      const todaySty = classifyRunStyle(daySched[0] || null, dayActKm);
-      let todayBadge = '休養日';
-      let todayBadgeCls = 'bg-slate-100 text-slate-600';
-      if (dayTrain.length && daySched.length) { todayBadge = '✅ 実施済'; todayBadgeCls = 'bg-emerald-50 text-emerald-700 border border-emerald-200'; }
-      else if (dayTrain.length) { todayBadge = '🔥 ラン実施'; todayBadgeCls = 'bg-orange-50 text-orange-700 border border-orange-200'; }
-      else if (daySched.length && todaySty.kind === 'rest') { todayBadge = '🛌 休養予定'; todayBadgeCls = 'bg-slate-100 text-slate-600'; }
-      else if (daySched.length) { todayBadge = '📋 予定あり'; todayBadgeCls = 'bg-teal-50 text-teal-700 border border-teal-200'; }
+      const daySched = getSchedForDate(S.date);
+      const dayTrain = getTrainForDate(S.date);
+      const body = getBodySnapshot(S.date);
+      const takeruMsg = buildTakeruAdvice(raceDays ?? 99, dayTrain, daySched, body);
 
-      // Week carousel slides (prev, current, next)
-      const baseMon = getMondayISO(iso);
-      const curMon = addDays(baseMon, S.weekOffset * 7);
-      const prevMon = addDays(curMon, -7);
-      const nextMon = addDays(curMon, 7);
-      const curSun = addDays(curMon, 6);
-      const relLbl = S.weekOffset === 0 ? '今週' : (S.weekOffset === -1 ? '前週' : (S.weekOffset === 1 ? '翌週' : (S.weekOffset > 0 ? `${S.weekOffset}週後` : `${Math.abs(S.weekOffset)}週前`)));
+      // Today's plan vs actual card
+      const mainSched = daySched[0] || null;
+      const dayKind = mainSched ? classifySched(mainSched) : (dayTrain.length ? 'normal' : 'rest');
+      const dayChipCls = dayKind === 'long'
+        ? 'bg-amber-50 text-amber-800 border-amber-200'
+        : (dayKind === 'normal' ? 'bg-teal-50 text-teal-800 border-teal-200' : 'bg-slate-100 text-slate-600 border-slate-200');
+      const dayIcon = dayKind === 'long' ? '🔥' : (dayKind === 'normal' ? '🏃' : '🛌');
 
-      const noSchedBanner = !S.schedName ? `
-        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 space-y-2">
-          <div class="font-bold">⚠️ 「今月のトレーニング予定」タブが未検出です。別名の場合はタブ名を指定してください：</div>
+      let todayStatus = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">休養日</span>`;
+      if (dayTrain.length && mainSched) todayStatus = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✅ 予定クリア</span>`;
+      else if (dayTrain.length) todayStatus = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">🔥 予定外ラン</span>`;
+      else if (mainSched && dayKind === 'rest') todayStatus = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">🛌 休養予定</span>`;
+      else if (mainSched) todayStatus = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">📋 本日の予定</span>`;
+
+      const todayTrainHtml = dayTrain.length ? dayTrain.map(t => `
+        <div class="rounded-2xl bg-orange-50/70 border border-orange-200/70 p-3 mt-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[10px] font-extrabold text-orange-600">Garmin 実績</span>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${esc(t.title)}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-lg font-extrabold text-orange-600">${t.dist.toFixed(2)}</span>
+              <span class="text-[10px] font-bold text-slate-500">km</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap text-[11px] font-semibold text-slate-600 mt-1">
+            ${t.time ? `<span>⏱ ${esc(t.time)}</span>` : ''}
+            ${t.pace ? `<span>⚡ ${esc(t.pace)}/km</span>` : ''}
+            ${t.hr ? `<span>❤️ ${t.hr}bpm</span>` : ''}
+            ${t.kcal ? `<span>🔥 ${t.kcal}kcal</span>` : ''}
+          </div>
+        </div>`).join('')
+        : `<div class="mt-2.5 text-[11px] font-semibold text-slate-400 bg-slate-50 rounded-xl px-3 py-2">Garmin 実績：本日のラン記録なし</div>`;
+
+      // Week carousel slides (prev / curr / next)
+      const baseMon = getMondayISO(S.date);
+      const currMon = addDays(baseMon, S.weekOffset * 7);
+      const prevMon = addDays(currMon, -7);
+      const nextMon = addDays(currMon, 7);
+      const currSun = addDays(currMon, 6);
+      const offsetLabel = S.weekOffset === 0 ? '今週' : (S.weekOffset > 0 ? `${S.weekOffset}週後` : `${Math.abs(S.weekOffset)}週前`);
+
+      const missingSchedHtml = !S.schedName ? `
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 space-y-2">
+          <div class="text-[11px] font-bold text-amber-800">予定タブが未検出です。スプレッドシートの正確なタブ名を指定して読み込めます：</div>
           <div class="flex gap-2">
-            <input id="inp-sched-tab" type="text" value="${esc(S.cfg.schedSheet || '今月のトレーニング予定')}" class="inp text-xs py-1.5" placeholder="例: 今月のトレーニング予定" />
-            <button type="button" onclick="FF.setSchedSheet()" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white font-bold shrink-0">再読込</button>
+            <input type="text" id="inp-sched-tab" value="${esc(S.cfg.schedSheet || '今月のトレーニング予定')}" class="inp text-xs bg-white" />
+            <button type="button" onclick="FF.setSchedSheet()" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">読込</button>
           </div>
         </div>` : '';
 
       return `
-      <div class="space-y-4">
-        <div class="sec-hd"><span>🏁</span><span>大会・トレーニング目標</span></div>
+        <div class="space-y-4">
+          <!-- 1. RACE HERO GOAL -->
+          <div class="sec-hd"><span>🏁</span><span>大会・トレーニング目標</span></div>
+          <div class="rounded-3xl p-5 bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-950 text-white shadow-lg space-y-4">
+            <div class="space-y-1.5">
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-amber-300 border border-white/10">⚑ ${fmtYMDJP(S.goal.raceDate)} 開催</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">${esc(S.goal.raceName)}</h2>
+              <div class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/30">⏱ 目標タイム: ${esc(S.goal.raceTime)}</div>
+              ${S.goal.raceDesc ? `<p class="text-xs text-slate-300 pt-0.5">${esc(S.goal.raceDesc)}</p>` : ''}
+            </div>
 
-        <!-- 1. RACE HERO CARD -->
-        <div class="rounded-3xl p-5 bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-950 text-white shadow-lg space-y-4">
-          <div class="space-y-2">
-            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 text-amber-300 border border-white/10">
-              <span>🚩</span><span>${fmtYMDJP(S.goal.raceDate)} 開催</span>
+            <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5 flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center text-xl shadow-md shrink-0">🔥</div>
+              <div>
+                <div class="text-[10px] font-bold text-slate-300">決戦カウントダウン</div>
+                <div class="text-xl font-extrabold tracking-tight">${countVal}</div>
+              </div>
             </div>
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">${esc(S.goal.raceName)}</h2>
-            <div class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/25">
-              <span>⏱</span><span>目標タイム: ${esc(S.goal.raceTime)}</span>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+                <span class="text-teal-300 whitespace-nowrap">🏁 コンディション調整</span>
+                <span class="text-amber-300 whitespace-nowrap">${phaseLabel}</span>
+              </div>
+              <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-teal-400 via-emerald-400 to-amber-400 rounded-full" style="width:${roadPct}%"></div>
+              </div>
             </div>
-            ${S.goal.raceDesc ? `<p class="text-xs text-slate-300 leading-relaxed">${esc(S.goal.raceDesc)}</p>` : ''}
           </div>
 
-          <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5 flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-xl shadow-md shrink-0">🔥</div>
+          <!-- 2. TODAY'S PLAN VS ACTUAL -->
+          <div class="sec-hd pt-1"><span>🔥</span><span>今日の予定 vs 実績（${fmtMDW(S.date)}）</span></div>
+          <div class="card">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-extrabold text-slate-400">TODAY'S PLAN &amp; RESULT</span>
+              ${todayStatus}
+            </div>
+            ${mainSched ? `
+              <div class="space-y-1.5">
+                <div class="text-base font-extrabold text-slate-900">${esc(mainSched.title)}</div>
+                ${mainSched.target ? `<div class="inline-flex items-start gap-1.5 max-w-full px-2.5 py-1.5 rounded-xl border text-xs font-bold leading-snug break-words ${dayChipCls}"><span class="shrink-0">${dayIcon}</span><span>${esc(mainSched.target)}</span></div>` : ''}
+                ${mainSched.memo ? `<p class="text-xs text-slate-500 leading-relaxed">${esc(mainSched.memo)}</p>` : ''}
+              </div>` : `<div class="text-sm font-bold text-slate-500">本日のトレーニング予定なし</div>`}
+            ${todayTrainHtml}
+          </div>
+
+          <!-- TAKERU COACH CARD -->
+          <div class="bg-gradient-to-br from-amber-50/90 via-white to-orange-50/70 rounded-3xl p-4 shadow-2xs border border-amber-200/80 space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-amber-200 shrink-0 overflow-hidden flex items-center justify-center text-xl">
+                <img src="./takeru.jpg" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='https://mkadoya.github.io/fitfuel-ai/takeru.jpg';}else{this.outerHTML='💪';}" alt="たける" class="w-full h-full object-cover" />
+              </div>
+              <div class="min-w-0">
+                <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-500 text-white">筋肉＆ラン推進コーチ</span>
+                <div class="text-sm font-extrabold text-slate-900 mt-0.5">たける（コーチコメント）</div>
+              </div>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3.5 border border-amber-100 text-xs sm:text-[13px] leading-relaxed text-slate-700 font-medium whitespace-pre-line">${esc(takeruMsg)}</div>
+          </div>
+
+          <!-- 3. WEEKLY SCHEDULE VS ACTUAL (SWIPEABLE) -->
+          <div class="sec-hd pt-1"><span>📅</span><span>1週間の予定 vs 実績</span></div>
+          <div class="card space-y-3">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-600">WEEKLY PLAN &amp; LOGS</span>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-indigo-50 text-indigo-700">${offsetLabel}</span>
+                </div>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">${fmtMDW(currMon)} 〜 ${fmtMDW(currSun)}</h3>
+              </div>
+              <div class="flex items-center gap-0.5 bg-slate-100 p-1 rounded-full border border-slate-200/80 ml-auto shrink-0">
+                <button type="button" onclick="FF.moveWeek(-1)" class="px-2 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:bg-white">‹ 前週</button>
+                <button type="button" onclick="FF.resetWeek()" class="px-2 py-1 rounded-full text-[11px] font-extrabold ${S.weekOffset === 0 ? 'bg-white text-teal-700 shadow-2xs' : 'text-slate-600 hover:bg-white'}">今週</button>
+                <button type="button" onclick="FF.moveWeek(1)" class="px-2 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:bg-white">翌週 ›</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-400">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-500"></span>通常</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>ロング(15km+)</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-300"></span>休養</span>
+              </div>
+              <span>← スワイプで週移動 →</span>
+            </div>
+
+            ${missingSchedHtml}
+
+            <div id="week-viewport" data-week-swipe="1" class="swipe-viewport">
+              <div id="week-track" class="week-track" style="transform:translate3d(-33.333333%,0,0)">
+                <div class="week-slide">${renderWeekSlideHtml(prevMon)}</div>
+                <div class="week-slide">${renderWeekSlideHtml(currMon)}</div>
+                <div class="week-slide">${renderWeekSlideHtml(nextMon)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. RACE GOAL SETTINGS -->
+          <div class="sec-hd pt-2"><span>⚙️</span><span>大会目標の設定</span></div>
+          <div class="card space-y-3">
             <div>
-              <div class="text-[10px] font-bold text-amber-200">決戦カウントダウン</div>
-              <div class="text-xl font-extrabold tracking-tight">${countStr}</div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">🏁 目標大会名</label>
+              <input type="text" id="inp-rn" value="${esc(S.goal.raceName)}" class="inp" />
             </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
-              <span class="text-teal-200 shrink-0">🏁 調整ロードマップ</span>
-              <span class="text-amber-300 text-right">${phase}</span>
-            </div>
-            <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-teal-400 via-emerald-400 to-amber-400 rounded-full" style="width:${roadPct}%"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. TODAY PLAN VS ACTUAL -->
-        <div class="sec-hd pt-1"><span>🔥</span><span>今日の予定 &amp; 実績</span></div>
-        <div class="card space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 text-white flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">📅 開催日</label>
+                <input type="date" id="inp-rd" value="${esc(S.goal.raceDate)}" class="inp" />
               </div>
               <div>
-                <div class="text-[10px] font-bold text-slate-400">TODAY'S PLAN &amp; GARMIN</div>
-                <div class="text-sm font-extrabold text-slate-900">今日のトレーニング</div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">⏱ 目標タイム</label>
+                <input type="text" id="inp-rt" value="${esc(S.goal.raceTime)}" class="inp" />
               </div>
             </div>
-            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${todayBadgeCls}">${todayBadge}</span>
-          </div>
-
-          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
-            <div class="text-[10px] font-extrabold text-slate-400">📋 予定メニュー</div>
-            ${daySched.length ? daySched.map(it => {
-              const st = classifyRunStyle(it, 0);
-              return `
-                <div class="text-sm font-extrabold text-slate-900">${esc(it.title)}</div>
-                ${it.target ? `<div class="inline-flex items-start gap-1.5 max-w-full px-2.5 py-1 rounded-xl border text-xs font-bold leading-snug break-words ${st.pill}"><span class="shrink-0">${st.icon}</span><span>${esc(it.target)}</span></div>` : ''}
-                ${it.memo ? `<p class="text-[11px] text-slate-500 leading-relaxed">${esc(it.memo)}</p>` : ''}`;
-            }).join('') : `<div class="text-xs font-bold text-slate-400">本日の予定登録はありません</div>`}
-          </div>
-
-          <div class="rounded-2xl ${dayTrain.length ? 'bg-orange-50/70 border-orange-200/80' : 'bg-slate-50 border-slate-200/80'} border p-3 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold ${dayTrain.length ? 'text-orange-600' : 'text-slate-400'}">🔥 Garmin 実績</span>
-              ${dayTrain.length && dayPlanKm > 0 ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${dayActKm >= dayPlanKm ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">予定比 ${dayActKm >= dayPlanKm ? '+' : ''}${Math.round((dayActKm - dayPlanKm) * 10) / 10}km</span>` : ''}
-            </div>
-            ${dayTrain.length ? dayTrain.map(a => `
-              <div class="flex items-baseline justify-between gap-2">
-                <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${esc(a.title)}</span>
-                <span class="text-sm font-extrabold text-orange-600 shrink-0">${a.dist.toFixed(2)} km</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-bold text-slate-600">
-                ${a.time ? `<span>⏱ ${esc(a.time)}</span>` : ''}
-                ${a.pace ? `<span>⚡ ${esc(a.pace)}</span>` : ''}
-                ${a.hr ? `<span>❤️ ${a.hr}bpm</span>` : ''}
-                ${a.kcal ? `<span>🔥 ${a.kcal}kcal</span>` : ''}
-              </div>`).join('') : `<div class="text-xs font-bold text-slate-400">本日のラン実績なし</div>`}
-          </div>
-        </div>
-
-        <!-- 3. TAKERU COACH COMMENT (NO CHAT BUTTON) -->
-        <div class="rounded-3xl p-4 bg-gradient-to-br from-amber-50/90 via-white to-orange-50/70 border border-amber-200/80 shadow-xs space-y-2.5">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-amber-200 shrink-0 overflow-hidden flex items-center justify-center text-xl">
-              <img src="./takeru.jpg" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='https://mkadoya.github.io/fitfuel-ai/takeru.jpg';}else{this.style.display='none';}" alt="たける" class="w-full h-full object-cover" />
-            </div>
-            <div class="min-w-0">
-              <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-500 text-white">筋肉＆ラン推進コーチ</span>
-              <div class="font-extrabold text-sm text-slate-900 mt-0.5">たける（コーチコメント）</div>
-            </div>
-          </div>
-          <div class="bg-white/90 rounded-2xl p-3.5 border border-amber-100 text-xs sm:text-[13px] leading-relaxed text-slate-700 whitespace-pre-line font-medium">${esc(takeruText)}</div>
-        </div>
-
-        <!-- 4. WEEKLY SCHEDULE VS ACTUALS (SWIPEABLE 3-SLIDE CAROUSEL) -->
-        <div class="sec-hd pt-1"><span>📅</span><span>1週間の予定 vs 実績</span></div>
-        ${noSchedBanner}
-        <div class="card space-y-3" data-week-swipe="1">
-          <div class="flex items-start justify-between gap-2 flex-wrap">
             <div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700">WEEKLY PLAN &amp; LOGS</span>
-                <span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-indigo-50 text-indigo-700">${relLbl}</span>
-              </div>
-              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">${fmtMDW(curMon)} 〜 ${fmtMDW(curSun)}</h3>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">📝 メモ・意気込み</label>
+              <input type="text" id="inp-rm" value="${esc(S.goal.raceDesc)}" class="inp" />
             </div>
-            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-full border border-slate-200/80 ml-auto">
-              <button type="button" onclick="FF.moveWeek(-1)" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-slate-600 hover:bg-white transition">‹ 前週</button>
-              <button type="button" onclick="FF.resetWeek()" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${S.weekOffset === 0 ? 'bg-white text-teal-700 shadow-2xs' : 'text-slate-600 hover:bg-white'} transition">今週</button>
-              <button type="button" onclick="FF.moveWeek(1)" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-slate-600 hover:bg-white transition">翌週 ›</button>
-            </div>
+            <button type="button" onclick="FF.saveRaceGoal()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition">💾 大会目標を保存</button>
           </div>
 
-          <div class="flex items-center justify-between text-[10px] font-bold text-slate-400">
-            <div class="flex items-center gap-2.5">
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-500"></span>通常</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>ロング(15km+)</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-300"></span>休養</span>
-            </div>
-            <span>← スワイプで週切替 →</span>
+          <div class="text-center pt-2 pb-4">
+            <button type="button" onclick="FF.diag()" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600">FitFuel AI ${VER} • システム診断 / GitHub反映</button>
           </div>
-
-          <div class="swipe-viewport">
-            <div id="week-track" class="week-track" style="transform:translate3d(-33.333333%,0,0)">
-              ${buildWeekSlideHtml(prevMon)}
-              ${buildWeekSlideHtml(curMon)}
-              ${buildWeekSlideHtml(nextMon)}
-            </div>
-          </div>
-        </div>
-
-        <!-- 5. RACE GOAL SETTINGS -->
-        <div class="sec-hd pt-1"><span>🎯</span><span>大会目標の設定</span></div>
-        <div class="card space-y-3">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-500 mb-1">目標大会名</label>
-            <input id="inp-rn" type="text" value="${esc(S.goal.raceName)}" class="inp" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">開催日</label>
-              <input id="inp-rd" type="date" value="${S.goal.raceDate}" class="inp" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-500 mb-1">目標タイム</label>
-              <input id="inp-rt" type="text" value="${esc(S.goal.raceTime)}" class="inp" placeholder="3:20:00" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-500 mb-1">レース方針・メモ</label>
-            <input id="inp-rm" type="text" value="${esc(S.goal.raceDesc)}" class="inp" />
-          </div>
-          <button type="button" onclick="FF.saveRaceGoal()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-sm active:scale-[0.99] transition">🏁 大会目標を保存</button>
-        </div>
-
-        <div class="text-center pt-1 pb-2">
-          <button type="button" onclick="FF.diag()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600">FitFuel AI ${VER} • システム診断 / GitHub反映</button>
-        </div>
-      </div>`;
+        </div>`;
     }
 
     // =========================================================================
-    // CHARTS
+    // MAIN RENDER, TAB TRANSITION, CHARTS & TOUCH SWIPES
     // =========================================================================
-    function renderCharts() {
+    function updateNavStyles() {
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.nav === S.tab;
+        b.className = `nav-btn px-3 py-1 rounded-lg text-xs font-bold ${active ? 'bg-white text-teal-700 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`;
+      });
+      document.querySelectorAll('.mnav-btn').forEach(b => {
+        const active = b.dataset.mnav === S.tab;
+        b.className = `mnav-btn flex flex-col items-center justify-center gap-0.5 font-bold text-[11px] w-24 ${active ? 'text-teal-600' : 'text-slate-400'}`;
+      });
+    }
+
+    function applyTabPosition(animate = false) {
+      const track = document.getElementById('tab-track');
+      const pN = document.getElementById('pane-nutrition');
+      const pT = document.getElementById('pane-training');
+      updateNavStyles();
+      if (!track) return;
+      track.style.transition = animate ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      track.style.transform = S.tab === 'nutrition' ? 'translate3d(0%,0,0)' : 'translate3d(-50%,0,0)';
+      if (pN && pT) {
+        pN.classList.toggle('tab-pane-inactive', S.tab !== 'nutrition');
+        pT.classList.toggle('tab-pane-inactive', S.tab !== 'training');
+      }
+    }
+
+    function drawCharts() {
       if (typeof Chart === 'undefined') return;
       try {
-        // 1. 7-day Calorie & Target Bar Chart
+        if (charts.cal) { charts.cal.destroy(); charts.cal = null; }
         const calEl = document.getElementById('chart-cal');
         if (calEl) {
-          if (charts.cal) { charts.cal.destroy(); charts.cal = null; }
-          const days = [];
-          for (let i = 6; i >= 0; i--) days.push(addDays(S.date, -i));
-          const labels = days.map(fmtMD);
-          const pData = days.map(d => Math.round(sumMeals(getDayMeals(d)).p * 4));
-          const fData = days.map(d => Math.round(sumMeals(getDayMeals(d)).f * 9));
-          const cData = days.map(d => Math.round(sumMeals(getDayMeals(d)).c * 4));
-          const tgtData = days.map(d => getDayTarget(d).kcal);
-
+          const labels = [], pData = [], fData = [], cData = [], tData = [];
+          for (let i = 6; i >= 0; i--) {
+            const d = addDays(S.date, -i);
+            const tot = sumMeals(S.meals[d] || []);
+            const tgt = getDayTarget(d);
+            labels.push(fmtMD(d));
+            pData.push(Math.round(tot.p * 4));
+            fData.push(Math.round(tot.f * 9));
+            cData.push(Math.round(tot.c * 4));
+            tData.push(tgt.kcal);
+          }
           charts.cal = new Chart(calEl, {
             type: 'bar',
             data: {
               labels,
               datasets: [
-                { label: '目標', type: 'line', data: tgtData, borderColor: '#0f172a', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 2, tension: 0.2, order: 0 },
-                { label: 'P', data: pData, backgroundColor: '#6366f1', borderRadius: 4, stack: 's', order: 1 },
-                { label: 'F', data: fData, backgroundColor: '#f59e0b', borderRadius: 4, stack: 's', order: 1 },
-                { label: 'C', data: cData, backgroundColor: '#10b981', borderRadius: 4, stack: 's', order: 1 }
+                { label: 'P (kcal)', data: pData, backgroundColor: '#6366f1', stack: 's', borderRadius: 4 },
+                { label: 'F (kcal)', data: fData, backgroundColor: '#f59e0b', stack: 's', borderRadius: 4 },
+                { label: 'C (kcal)', data: cData, backgroundColor: '#10b981', stack: 's', borderRadius: 4 },
+                { label: '目標', data: tData, type: 'line', borderColor: '#0f172a', borderWidth: 2, borderDash: [4, 4], pointRadius: 2.5, fill: false }
               ]
             },
             options: {
               responsive: true,
               maintainAspectRatio: false,
               plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
-              scales: {
-                x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 } } },
-                y: { stacked: true, beginAtZero: true, ticks: { font: { size: 10 } } }
-              }
+              scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { font: { size: 10 } } } }
             }
           });
         }
+      } catch (e) {}
 
-        // 2. Body Weight & Body Fat Trend
+      try {
+        if (charts.body) { charts.body.destroy(); charts.body = null; }
         const bodyEl = document.getElementById('chart-body');
-        if (bodyEl) {
-          if (charts.body) { charts.body.destroy(); charts.body = null; }
-          const pts = S.body.slice(-14);
+        if (bodyEl && S.body.length) {
+          const recent = S.body.slice(-14);
           charts.body = new Chart(bodyEl, {
             type: 'line',
             data: {
-              labels: pts.map(b => fmtMD(b.date)),
+              labels: recent.map(b => fmtMD(b.date)),
               datasets: [
-                { label: '体重(kg)', data: pts.map(b => b.weight), borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.1)', tension: 0.3, yAxisID: 'y', pointRadius: 3, fill: true },
-                { label: '体脂肪(%)', data: pts.map(b => b.fat), borderColor: '#6366f1', borderDash: [3, 3], tension: 0.3, yAxisID: 'y1', pointRadius: 2.5, spanGaps: true }
+                { label: '体重(kg)', data: recent.map(b => b.weight), borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.1)', yAxisID: 'y', tension: 0.3, fill: true, pointRadius: 3 },
+                { label: '体脂肪(%)', data: recent.map(b => b.fat), borderColor: '#6366f1', yAxisID: 'y1', tension: 0.3, spanGaps: true, pointRadius: 3 }
               ]
             },
             options: {
@@ -1628,226 +1626,217 @@
       } catch (e) {}
     }
 
-    // =========================================================================
-    // FULL RENDER & NAVIGATION / SWIPE CAROUSEL
-    // =========================================================================
-    function updateNavHighlights() {
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        const active = b.dataset.nav === S.tab;
-        b.className = `nav-btn px-3 py-1 rounded-lg text-xs font-bold transition ${active ? 'bg-white text-teal-700 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}`;
-      });
-      document.querySelectorAll('.mnav-btn').forEach(b => {
-        const active = b.dataset.mnav === S.tab;
-        b.className = `mnav-btn flex flex-col items-center justify-center gap-0.5 font-bold text-[11px] w-24 transition ${active ? 'text-teal-600' : 'text-slate-400'}`;
-      });
-    }
+    function attachSwipes() {
+      // 1. Week carousel swipe (prev / curr / next)
+      const wvp = document.getElementById('week-viewport');
+      const wt = document.getElementById('week-track');
+      if (wvp && wt) {
+        let sx = 0, sy = 0, dx = 0, mode = '';
+        wvp.addEventListener('touchstart', e => {
+          if (e.touches.length !== 1) return;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          dx = 0;
+          mode = '';
+          wt.style.transition = 'none';
+        }, { passive: true });
 
-    function applyTabPosition(animate = false) {
-      const track = document.getElementById('tab-track');
-      const p0 = document.getElementById('pane-nutrition');
-      const p1 = document.getElementById('pane-training');
-      if (!track || !p0 || !p1) return;
-      const pct = S.tab === 'nutrition' ? 0 : -50;
-      track.style.transition = animate ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
-      track.style.transform = `translate3d(${pct}%, 0, 0)`;
-      if (animate) {
-        p0.classList.remove('tab-pane-inactive');
-        p1.classList.remove('tab-pane-inactive');
-        setTimeout(() => {
-          p0.classList.toggle('tab-pane-inactive', S.tab !== 'nutrition');
-          p1.classList.toggle('tab-pane-inactive', S.tab !== 'training');
-        }, 290);
-      } else {
-        p0.classList.toggle('tab-pane-inactive', S.tab !== 'nutrition');
-        p1.classList.toggle('tab-pane-inactive', S.tab !== 'training');
+        wvp.addEventListener('touchmove', e => {
+          if (e.touches.length !== 1) return;
+          const cx = e.touches[0].clientX - sx;
+          const cy = e.touches[0].clientY - sy;
+          if (!mode) {
+            if (Math.abs(cx) > 10 && Math.abs(cx) > Math.abs(cy) * 1.2) mode = 'x';
+            else if (Math.abs(cy) > 10) mode = 'y';
+          }
+          if (mode === 'x') {
+            e.stopPropagation();
+            dx = cx;
+            const w = wvp.clientWidth || 320;
+            const pct = -33.333333 + (dx / w) * 33.333333;
+            wt.style.transform = `translate3d(${pct}%,0,0)`;
+          }
+        }, { passive: true });
+
+        wvp.addEventListener('touchend', e => {
+          if (mode !== 'x') return;
+          e.stopPropagation();
+          const w = wvp.clientWidth || 320;
+          if (dx < -w * 0.2) FF.moveWeek(1);
+          else if (dx > w * 0.2) FF.moveWeek(-1);
+          else {
+            wt.style.transition = 'transform 0.22s ease-out';
+            wt.style.transform = 'translate3d(-33.333333%,0,0)';
+          }
+          mode = '';
+        }, { passive: true });
       }
-      updateNavHighlights();
+
+      // 2. Main 2-tab swipe (nutrition <-> training)
+      const tvp = document.getElementById('tab-viewport');
+      const tt = document.getElementById('tab-track');
+      if (tvp && tt) {
+        let sx = 0, sy = 0, dx = 0, mode = '';
+        tvp.addEventListener('touchstart', e => {
+          if (e.touches.length !== 1) return;
+          if (e.target.closest('[data-week-swipe], input, textarea, select, canvas')) return;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          dx = 0;
+          mode = '';
+        }, { passive: true });
+
+        tvp.addEventListener('touchmove', e => {
+          if (!sx && !sy) return;
+          if (e.touches.length !== 1) return;
+          const cx = e.touches[0].clientX - sx;
+          const cy = e.touches[0].clientY - sy;
+          if (!mode) {
+            if (Math.abs(cx) > 14 && Math.abs(cx) > Math.abs(cy) * 1.35) {
+              mode = 'x';
+              tt.style.transition = 'none';
+              const pN = document.getElementById('pane-nutrition');
+              const pT = document.getElementById('pane-training');
+              if (pN) pN.classList.remove('tab-pane-inactive');
+              if (pT) pT.classList.remove('tab-pane-inactive');
+            } else if (Math.abs(cy) > 12) {
+              mode = 'y';
+            }
+          }
+          if (mode === 'x') {
+            dx = cx;
+            const w = tvp.clientWidth || 360;
+            const base = S.tab === 'nutrition' ? 0 : -50;
+            let shift = (dx / w) * 50;
+            // Rubber-band resistance at outer edges
+            if ((S.tab === 'nutrition' && shift > 0) || (S.tab === 'training' && shift < 0)) shift *= 0.25;
+            tt.style.transform = `translate3d(${base + shift}%,0,0)`;
+          }
+        }, { passive: true });
+
+        tvp.addEventListener('touchend', () => {
+          if (mode === 'x') {
+            const w = tvp.clientWidth || 360;
+            if (S.tab === 'nutrition' && dx < -w * 0.22) {
+              S.tab = 'training';
+              applyTabPosition(true);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (S.tab === 'training' && dx > w * 0.22) {
+              S.tab = 'nutrition';
+              applyTabPosition(true);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+              applyTabPosition(true);
+            }
+          }
+          sx = 0; sy = 0; dx = 0; mode = '';
+        }, { passive: true });
+      }
     }
 
     function render() {
       const dp = document.getElementById('date-picker');
-      if (dp && dp.value !== S.date) dp.value = S.date;
-
+      if (dp) dp.value = S.date;
       const main = document.getElementById('app-main');
       if (!main) return;
+
       main.innerHTML = `
-        <div class="swipe-viewport">
+        <div id="tab-viewport" class="swipe-viewport">
           <div id="tab-track" class="tab-track">
-            <div id="pane-nutrition" class="tab-pane pr-0.5">${renderNutritionPane()}</div>
-            <div id="pane-training" class="tab-pane pl-0.5">${renderTrainingPane()}</div>
+            <section id="pane-nutrition" class="tab-pane pr-1">${renderNutritionPane()}</section>
+            <section id="pane-training" class="tab-pane pl-1">${renderTrainingPane()}</section>
           </div>
         </div>`;
 
       applyTabPosition(false);
-      renderCharts();
-      bindSwipeHandlers();
-    }
-
-    let swipeBound = false;
-    function bindSwipeHandlers() {
-      if (swipeBound) return;
-      const main = document.getElementById('app-main');
-      if (!main) return;
-      swipeBound = true;
-
-      let sx = 0, sy = 0, mode = '', locked = false, active = false, dx = 0;
-
-      main.addEventListener('touchstart', ev => {
-        if (ev.touches.length !== 1) return;
-        const t = ev.touches[0];
-        const tag = (ev.target && ev.target.tagName) || '';
-        if (/^(INPUT|TEXTAREA|SELECT|CANVAS)$/.test(tag)) return;
-        sx = t.clientX;
-        sy = t.clientY;
-        dx = 0;
-        locked = false;
-        active = true;
-        mode = ev.target.closest && ev.target.closest('[data-week-swipe="1"]') ? 'week' : 'tab';
-      }, { passive: true });
-
-      main.addEventListener('touchmove', ev => {
-        if (!active || ev.touches.length !== 1) return;
-        const t = ev.touches[0];
-        const curDx = t.clientX - sx;
-        const curDy = t.clientY - sy;
-        if (!locked) {
-          if (Math.abs(curDy) > Math.abs(curDx) && Math.abs(curDy) > 10) {
-            active = false;
-            return;
-          }
-          if (Math.abs(curDx) > 12 && Math.abs(curDx) > Math.abs(curDy) * 1.2) {
-            locked = true;
-          } else {
-            return;
-          }
-        }
-        dx = curDx;
-        if (mode === 'week') {
-          const wt = document.getElementById('week-track');
-          if (!wt) return;
-          wt.style.transition = 'none';
-          const w = wt.parentElement.clientWidth || 320;
-          const pct = -33.333333 + (dx / (w * 3)) * 100;
-          wt.style.transform = `translate3d(${pct}%, 0, 0)`;
-        } else {
-          const tt = document.getElementById('tab-track');
-          const p0 = document.getElementById('pane-nutrition');
-          const p1 = document.getElementById('pane-training');
-          if (!tt) return;
-          if (p0) p0.classList.remove('tab-pane-inactive');
-          if (p1) p1.classList.remove('tab-pane-inactive');
-          tt.style.transition = 'none';
-          const w = tt.parentElement.clientWidth || 360;
-          const basePct = S.tab === 'nutrition' ? 0 : -50;
-          // Soft rubber-band at edges
-          let effDx = dx;
-          if ((S.tab === 'nutrition' && dx > 0) || (S.tab === 'training' && dx < 0)) effDx = dx * 0.22;
-          const pct = basePct + (effDx / (w * 2)) * 100;
-          tt.style.transform = `translate3d(${pct}%, 0, 0)`;
-        }
-      }, { passive: true });
-
-      main.addEventListener('touchend', () => {
-        if (!active || !locked) { active = false; return; }
-        active = false;
-        const thresh = 52;
-        if (mode === 'week') {
-          const wt = document.getElementById('week-track');
-          if (!wt) return;
-          wt.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)';
-          if (dx < -thresh) {
-            wt.style.transform = 'translate3d(-66.666666%, 0, 0)';
-            setTimeout(() => { S.weekOffset++; render(); }, 260);
-          } else if (dx > thresh) {
-            wt.style.transform = 'translate3d(0%, 0, 0)';
-            setTimeout(() => { S.weekOffset--; render(); }, 260);
-          } else {
-            wt.style.transform = 'translate3d(-33.333333%, 0, 0)';
-          }
-        } else {
-          if (S.tab === 'nutrition' && dx < -thresh) {
-            S.tab = 'training';
-            applyTabPosition(true);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          } else if (S.tab === 'training' && dx > thresh) {
-            S.tab = 'nutrition';
-            applyTabPosition(true);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          } else {
-            applyTabPosition(true);
-          }
-        }
-      }, { passive: true });
+      drawCharts();
+      attachSwipes();
     }
 
     // =========================================================================
-    // STAPLE MEALS MODAL (NO TEXT ENTRY TAB AS REQUESTED)
+    // STAPLE MEALS MODAL (PAIRED WITH MEAL TIMING, ONE-TOUCH REGISTER)
     // =========================================================================
+    let modalPrioritySlot = '';
+    let modalFilter = '';
+
     function getStapleList() {
-      // Combine frequently eaten past meals from spreadsheet + built-in staples
       const freq = {};
-      Object.values(S.meals).forEach(arr => {
-        arr.forEach(m => {
+      Object.keys(S.meals).sort().forEach(d => {
+        (S.meals[d] || []).forEach(m => {
           if (!m.name) return;
-          if (!freq[m.name]) freq[m.name] = { ...m, cnt: 0, cat: 'よく食べる' };
-          freq[m.name].cnt++;
+          const sl = m.slot || 'breakfast';
+          const key = `${sl}::${m.name}`;
+          if (!freq[key]) {
+            freq[key] = { name: m.name, kcal: m.kcal, p: m.p, f: m.f, c: m.c, slot: sl, cnt: 0, learned: true };
+          } else {
+            freq[key].kcal = m.kcal;
+            freq[key].p = m.p;
+            freq[key].f = m.f;
+            freq[key].c = m.c;
+          }
+          freq[key].cnt++;
         });
       });
-      const learned = Object.values(freq)
-        .sort((a, b) => b.cnt - a.cnt)
-        .slice(0, 12);
-      const seen = new Set(learned.map(x => x.name));
+
+      const learned = Object.values(freq).sort((a, b) => b.cnt - a.cnt).slice(0, 30);
+      const seenNames = new Set(learned.map(x => x.name));
       const combined = [...learned];
       BUILTIN_STAPLES.forEach(st => {
-        if (!seen.has(st.name)) combined.push(st);
+        if (!seenNames.has(st.name)) combined.push({ ...st, learned: false });
       });
+
+      if (modalPrioritySlot) {
+        combined.sort((a, b) => (a.slot === modalPrioritySlot ? 0 : 1) - (b.slot === modalPrioritySlot ? 0 : 1));
+      }
       return combined;
     }
 
-    let modalSlot = 'breakfast';
-    let modalFilter = '';
+    function buildStapleItemsHtml() {
+      const q = modalFilter.trim().toLowerCase();
+      const list = getStapleList().filter(it => {
+        if (!q) return true;
+        const slObj = SLOTS.find(s => s.k === it.slot) || SLOTS[0];
+        return it.name.toLowerCase().includes(q) || slObj.l.includes(q);
+      });
+      window.__STAPLE_CACHE__ = list;
 
-    function renderMealModal() {
-      const root = document.getElementById('modal-root');
-      if (!root) return;
-      const list = getStapleList().filter(it => !modalFilter || it.name.toLowerCase().includes(modalFilter.toLowerCase()));
-      const slotBtns = SLOTS.map(sl => `
-        <button type="button" onclick="FF.setModalSlot('${sl.k}')" class="flex-1 py-2 rounded-xl text-xs font-extrabold border transition ${modalSlot === sl.k ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 text-slate-600 border-slate-200'}">
-          ${sl.e} ${sl.l}
-        </button>`).join('');
-
-      const itemsHtml = list.map((it, i) => `
+      return list.map((it, i) => {
+        const slObj = SLOTS.find(s => s.k === it.slot) || SLOTS[0];
+        return `
         <button type="button" onclick="FF.pickStaple(${i})" class="w-full text-left p-3 rounded-2xl border border-slate-200/80 hover:border-teal-300 hover:bg-teal-50/40 flex items-center justify-between gap-2 transition active:scale-[0.99]">
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 shrink-0">${esc(it.cat || '定番')}</span>
-              <span class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${esc(it.name)}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 ${slObj.pill}">${slObj.e} ${slObj.l}</span>
+              ${it.learned && it.cnt >= 2 ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-teal-50 text-teal-700 shrink-0">${it.cnt}回</span>` : ''}
             </div>
+            <div class="text-xs sm:text-sm font-extrabold text-slate-800 truncate mt-1">${esc(it.name)}</div>
             <div class="text-[11px] font-semibold text-slate-400 mt-0.5">P ${it.p}g / F ${it.f}g / C ${it.c}g</div>
           </div>
           <div class="text-right shrink-0">
             <span class="text-sm font-extrabold text-teal-700">${it.kcal}</span>
             <span class="text-[10px] font-bold text-slate-400">kcal</span>
           </div>
-        </button>`).join('') || '<div class="text-center py-6 text-xs text-slate-400">一致する定番メニューがありません</div>';
+        </button>`;
+      }).join('') || '<div class="text-center py-6 text-xs text-slate-400">一致する定番メニューがありません</div>';
+    }
 
-      window.__STAPLE_CACHE__ = list;
-
+    function renderMealModal() {
+      const root = document.getElementById('modal-root');
+      if (!root) return;
       root.innerHTML = `
         <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)FF.closeMeal()">
           <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
             <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
               <div>
-                <div class="text-[10px] font-extrabold text-teal-600">${fmtMDW(S.date)} に追加</div>
-                <h3 class="text-base font-extrabold text-slate-900">定番メニューから食事登録</h3>
+                <div class="text-[10px] font-extrabold text-teal-600">${fmtMDW(S.date)} • ワンタッチ食事登録</div>
+                <h3 class="text-base font-extrabold text-slate-900">よく食べる定番メニュー</h3>
               </div>
               <button type="button" onclick="FF.closeMeal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">✕</button>
             </div>
-            <div class="p-3.5 space-y-2.5 border-b border-slate-100">
-              <div class="flex gap-1.5">${slotBtns}</div>
-              <input type="text" value="${esc(modalFilter)}" oninput="FF.filterStaple(this.value)" placeholder="定番メニューを検索..." class="inp text-xs" />
+            <div class="p-3.5 border-b border-slate-100">
+              <input type="text" value="${esc(modalFilter)}" oninput="FF.filterStaple(this.value)" placeholder="メニュー名・朝食・昼食などで検索..." class="inp text-xs" />
             </div>
-            <div class="p-3.5 overflow-y-auto space-y-2 flex-1">${itemsHtml}</div>
+            <div id="staple-list-body" class="p-3.5 overflow-y-auto space-y-2 flex-1">${buildStapleItemsHtml()}</div>
           </div>
         </div>`;
     }
@@ -1882,7 +1871,6 @@
           return res.ok ? { ok: true } : { ok: false, error: `HTTP ${res.status}` };
         }
       } catch (e) {
-        // Fallback no-cors fire-and-forget when browser blocks redirect CORS
         try {
           await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
           return { ok: true, opaque: true };
@@ -2003,11 +1991,7 @@
       },
 
       openMeal(slot) {
-        if (slot) modalSlot = slot;
-        else {
-          const h = new Date(Date.now() + 9 * 3600000).getUTCHours();
-          modalSlot = h < 10 ? 'breakfast' : (h < 15 ? 'lunch' : (h < 22 ? 'dinner' : 'snack'));
-        }
+        modalPrioritySlot = slot || '';
         modalFilter = '';
         renderMealModal();
       },
@@ -2017,24 +2001,21 @@
         if (root) root.innerHTML = '';
       },
 
-      setModalSlot(k) {
-        modalSlot = k;
-        renderMealModal();
-      },
-
       filterStaple(v) {
         modalFilter = v;
-        renderMealModal();
+        const body = document.getElementById('staple-list-body');
+        if (body) body.innerHTML = buildStapleItemsHtml();
       },
 
       async pickStaple(idx) {
         const list = window.__STAPLE_CACHE__ || [];
         const it = list[idx];
         if (!it) return;
-        const slotObj = SLOTS.find(s => s.k === modalSlot) || SLOTS[0];
+        const slotKey = it.slot || 'breakfast';
+        const slotObj = SLOTS.find(s => s.k === slotKey) || SLOTS[0];
         const entry = {
           id: 'loc_' + Date.now(),
-          slot: modalSlot,
+          slot: slotKey,
           name: it.name,
           kcal: Math.round(it.kcal),
           p: it.p,
@@ -2057,8 +2038,8 @@
           f: entry.f,
           c: entry.c
         });
-        if (res.ok) toast(`「${entry.name}」を記録＆シート保存しました`);
-        else toast(`端末に記録（シート書込エラー: ${res.error}）`, true);
+        if (res.ok) toast(`${slotObj.l}に「${entry.name}」を記録＆シート保存しました`);
+        else toast(`${slotObj.l}に端末記録（シート書込エラー: ${res.error}）`, true);
       },
 
       async delMeal(id) {
@@ -2264,7 +2245,7 @@
             fetchSheet('体重・体調ログ'),
             fetchSheet('トレーニング記録'),
             fetchSheet('食事ログ'),
-            fetchSheet('目標'),
+            fetchGoalSheet(),
             fetchCfgSheet()
           ]);
 
@@ -2276,7 +2257,6 @@
           if (applyGoal(core[4])) cnt++;
           if (core[5] && core[5].length) cnt++;
 
-          // Detect schedule sheet while rejecting accidental fallbacks to core sheets
           const rejectSigs = new Set(core.slice(0, 5).map(sheetSig).filter(Boolean));
           const cands = [S.cfg.schedSheet, '今月のトレーニング予定', 'トレーニング予定', '週間メニュー', '今月の予定'].filter(Boolean);
           let schedFound = false;
